@@ -6,25 +6,17 @@ const redis = new Redis({
 });
 
 const DEFAULT_CONFIG = {
-    eventTitle: "Year-End Dinner 2026",
-    theme: "70s / 80s / 90s",
+    eventTitle: "GTCM Got Talent - The Battle of Stars",
+    theme: "Year-End Dinner 2026",
     categories: [
         {
-            id: "male",
-            title: "👔 Male Best Dress",
+            id: "talent",
+            title: "⭐ Battle of Stars",
             candidates: [
-                { id: "m1", label: "Candidate 1" },
-                { id: "m2", label: "Candidate 2" },
-                { id: "m3", label: "Candidate 3" }
-            ]
-        },
-        {
-            id: "female",
-            title: "👗 Female Best Dress",
-            candidates: [
-                { id: "f1", label: "Candidate 1" },
-                { id: "f2", label: "Candidate 2" },
-                { id: "f3", label: "Candidate 3" }
+                { id: "g1", label: "Group 1" },
+                { id: "g2", label: "Group 2" },
+                { id: "g3", label: "Group 3" },
+                { id: "g4", label: "Group 4" }
             ]
         }
     ]

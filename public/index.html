@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Best Dress Vote - Year-End Dinner 2026</title>
+    <title>GTCM Got Talent - The Battle of Stars</title>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Righteous&family=Poppins:wght@400;600;700&display=swap');
 
@@ -587,9 +587,9 @@
 <body>
     <div class="container">
         <div class="event-header">
-            <h1 id="eventTitle">🪩 Year-End Dinner 2026</h1>
-            <div class="theme-badge" id="themeBadge">70s / 80s / 90s</div>
-            <p class="subtitle">Best Dress Voting <span class="live-badge">LIVE</span></p>
+            <h1 id="eventTitle">⭐ GTCM Got Talent</h1>
+            <div class="theme-badge" id="themeBadge">Year-End Dinner 2026</div>
+            <p class="subtitle">Rank the Groups! <span class="live-badge">LIVE</span></p>
         </div>
 
         <div id="content">
@@ -619,7 +619,7 @@
                 categoryStatus = statusData.categories || {};
                 votedCategories = checkData.voted || {};
 
-                document.getElementById('eventTitle').textContent = '🪩 ' + (config.eventTitle || 'Year-End Dinner');
+                document.getElementById('eventTitle').textContent = '⭐ ' + (config.eventTitle || 'GTCM Got Talent');
                 if (config.theme) {
                     document.getElementById('themeBadge').textContent = config.theme;
                 }
@@ -639,7 +639,7 @@
                     <div class="closed-message">
                         <div class="icon">🎉</div>
                         <h2>Voting has ended!</h2>
-                        <p>Thank you for participating. Enjoy the party!</p>
+                        <p>Thank you for participating. The results are in!</p>
                     </div>
                 `;
                 return;
@@ -708,7 +708,7 @@
                 } else if (isOpen) {
                     // Show ranking interface
                     const ranking = currentRankings[cat.id] || [];
-                    html += `<p class="ranking-instructions">Tap candidates in order of preference: <strong>1st</strong> to <strong>last</strong></p>`;
+                    html += `<p class="ranking-instructions">Tap groups in order: <strong>Best</strong> to <strong>Last</strong></p>`;
 
                     for (const cand of cat.candidates) {
                         const rankIndex = ranking.indexOf(cand.id);

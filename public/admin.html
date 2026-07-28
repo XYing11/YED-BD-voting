@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin - Best Dress Voting</title>
+    <title>Admin - GTCM Got Talent</title>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Righteous&family=Poppins:wght@400;600;700&display=swap');
 
@@ -411,7 +411,7 @@
 <body>
     <div class="container">
         <h1>📊 Admin Panel <span class="live-badge">LIVE</span></h1>
-        <p class="subtitle">Manage Best Dress Voting</p>
+        <p class="subtitle">Manage Ranking</p>
 
         <!-- Per-Category Voting Controls -->
         <div id="categoryControls">
@@ -423,7 +423,7 @@
             <p class="section-title">✏️ Edit Poll Configuration</p>
 
             <p class="field-label">Event Title</p>
-            <input type="text" class="text-input" id="eventTitleInput" placeholder="Year-End Dinner 2026">
+            <input type="text" class="text-input" id="eventTitleInput" placeholder="GTCM Got Talent - The Battle of Stars">
 
             <p class="field-label">Theme</p>
             <input type="text" class="text-input" id="themeInput" placeholder="70s / 80s / 90s">
@@ -538,11 +538,10 @@
                 // Handle old config format (had "question"+"options" instead of "categories")
                 if (!currentConfig.categories) {
                     currentConfig = {
-                        eventTitle: currentConfig.eventTitle || 'Year-End Dinner 2026',
+                        eventTitle: currentConfig.eventTitle || 'GTCM Got Talent - The Battle of Stars',
                         theme: currentConfig.theme || '70s / 80s / 90s',
                         categories: [
-                            { id: 'male', title: '👔 Male Best Dress', candidates: [{ id: 'm1', label: 'Candidate 1' }, { id: 'm2', label: 'Candidate 2' }] },
-                            { id: 'female', title: '👗 Female Best Dress', candidates: [{ id: 'f1', label: 'Candidate 1' }, { id: 'f2', label: 'Candidate 2' }] }
+                            { id: 'talent', title: '⭐ Battle of Stars', candidates: [{ id: 'g1', label: 'Group 1' }, { id: 'g2', label: 'Group 2' }, { id: 'g3', label: 'Group 3' }, { id: 'g4', label: 'Group 4' }] }
                         ]
                     };
                 }
@@ -582,7 +581,7 @@
             for (const cand of candidates) {
                 candidatesHtml += `
                     <div class="candidate-row">
-                        <input type="text" class="text-input" style="margin-bottom:0" placeholder="Candidate name" value="${cand.label}">
+                        <input type="text" class="text-input" style="margin-bottom:0" placeholder="Group name" value="${cand.label}">
                         <button class="remove-btn" onclick="this.parentElement.remove()" title="Remove">×</button>
                     </div>
                 `;
@@ -590,13 +589,13 @@
 
             catDiv.innerHTML = `
                 <div class="category-editor-header">
-                    <input type="text" class="text-input" style="margin-bottom:0" placeholder="Category title (e.g. 👔 Male Best Dress)" value="${catTitle}" data-cat-id="${catId}">
+                    <input type="text" class="text-input" style="margin-bottom:0" placeholder="Category title (e.g. ⭐ Battle of Stars)" value="${catTitle}" data-cat-id="${catId}">
                     <button class="remove-btn" onclick="this.closest('.category-editor').remove()" title="Remove category">×</button>
                 </div>
                 <div class="candidates-list">
                     ${candidatesHtml}
                 </div>
-                <button class="add-btn" onclick="addCandidateRow(this)">+ Add candidate</button>
+                <button class="add-btn" onclick="addCandidateRow(this)">+ Add group</button>
             `;
 
             container.appendChild(catDiv);
@@ -607,7 +606,7 @@
             const row = document.createElement('div');
             row.className = 'candidate-row';
             row.innerHTML = `
-                <input type="text" class="text-input" style="margin-bottom:0" placeholder="Candidate name" value="">
+                <input type="text" class="text-input" style="margin-bottom:0" placeholder="Group name" value="">
                 <button class="remove-btn" onclick="this.parentElement.remove()" title="Remove">×</button>
             `;
             list.appendChild(row);
@@ -647,7 +646,7 @@
                 }
 
                 if (candidates.length < 2) {
-                    showSaveMsg(`Category "${title}" needs at least 2 candidates.`, true);
+                    showSaveMsg(`Category "${title}" needs at least 2 groups.`, true);
                     return;
                 }
 
