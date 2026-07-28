@@ -1015,7 +1015,12 @@
                 } else {
                     const sorted = cat.candidates
                         .map(c => ({ ...c, points: catVotes[c.id] || 0 }))
-                        .sort((a, b) => b.points - a.points);
+                        .sort((a, b) => {
+                            // Champion always goes first
+                            if (a.id === champion) return -1;
+                            if (b.id === champion) return 1;
+                            return b.points - a.points;
+                        });
 
                     const maxPoints = sorted[0].points;
                     const isTied = sorted.filter(c => c.points === maxPoints).length > 1;
