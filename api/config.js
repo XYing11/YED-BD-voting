@@ -66,8 +66,8 @@ module.exports = async function handler(req, res) {
 
         // Validate each category
         for (const cat of categories) {
-            if (!cat.id || !cat.title || !cat.id.trim() || !cat.title.trim()) {
-                return res.status(400).json({ error: 'Each category must have an id and title.' });
+            if (!cat.id || !cat.id.trim()) {
+                return res.status(400).json({ error: 'Each category must have an id.' });
             }
             if (!cat.candidates || !Array.isArray(cat.candidates) || cat.candidates.length < 2) {
                 return res.status(400).json({ error: `Category "${cat.title}" must have at least 2 candidates.` });

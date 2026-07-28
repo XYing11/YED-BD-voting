@@ -804,11 +804,13 @@
                 if (!isOpen && !hasVoted) continue;
 
                 html += `<div class="category-section ${hasVoted && !isChanging ? 'voted' : ''}" id="cat-${cat.id}">`;
-                html += `<div class="category-title">${cat.title}`;
-                if (hasVoted && !isChanging) {
-                    html += ` <span class="voted-check">✓</span>`;
+                if (cat.title) {
+                    html += `<div class="category-title">${cat.title}`;
+                    if (hasVoted && !isChanging) {
+                        html += ` <span class="voted-check">✓</span>`;
+                    }
+                    html += `</div>`;
                 }
-                html += `</div>`;
 
                 if (hasVoted && !isChanging) {
                     // Show ranking summary

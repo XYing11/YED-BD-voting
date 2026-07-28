@@ -589,7 +589,7 @@
 
             catDiv.innerHTML = `
                 <div class="category-editor-header">
-                    <input type="text" class="text-input" style="margin-bottom:0" placeholder="Category title (e.g. ⭐ Battle of Stars)" value="${catTitle}" data-cat-id="${catId}">
+                    <input type="text" class="text-input" style="margin-bottom:0" placeholder="Category title (optional)" value="${catTitle}" data-cat-id="${catId}">
                     <button class="remove-btn" onclick="this.closest('.category-editor').remove()" title="Remove category">×</button>
                 </div>
                 <div class="candidates-list">
@@ -627,12 +627,7 @@
             for (const catDiv of categoryEditors) {
                 const titleInput = catDiv.querySelector('.category-editor-header input');
                 const title = titleInput.value.trim();
-                const catId = titleInput.dataset.catId || title.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
-
-                if (!title) {
-                    showSaveMsg('Each category must have a title.', true);
-                    return;
-                }
+                const catId = titleInput.dataset.catId || title.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || `cat_${Date.now()}`;
 
                 const candidateInputs = catDiv.querySelectorAll('.candidates-list .candidate-row input');
                 const candidates = [];
@@ -646,12 +641,12 @@
                 }
 
                 if (candidates.length < 2) {
-                    showSaveMsg(`Category "${title}" needs at least 2 groups.`, true);
+                    showSaveMsg(`Category needs at least 2 groups.`, true);
                     return;
                 }
 
                 // Use a clean id for the category
-                const cleanId = catId || title.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+                const cleanId = catId || `cat_${Date.now()}`;
                 categories.push({ id: cleanId, title, candidates });
             }
 
