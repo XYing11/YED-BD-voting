@@ -855,21 +855,20 @@
         }
 
         function renderRankingSummary(cat, ranking) {
-            const ordinals = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th'];
-            let html = '<div class="ranking-summary">';
+            let html = '<div class="rank-label top-label">#1 ↑ Favourite</div>';
+            html += '<div class="ranking-summary">';
 
             for (let i = 0; i < ranking.length; i++) {
                 const cand = cat.candidates.find(c => c.id === ranking[i]);
-                const rClass = i < 5 ? `r${i + 1}` : 'r-other';
                 html += `
-                    <div class="ranking-summary-item">
-                        <div class="rank-num ${rClass}">${ordinals[i] || (i + 1)}</div>
-                        <span class="name">${cand ? cand.label : ranking[i]}</span>
+                    <div class="candidate ranked" style="cursor: default; opacity: 0.85;">
+                        <span class="candidate-label">${cand ? cand.label : ranking[i]}</span>
                     </div>
                 `;
             }
 
             html += '</div>';
+            html += `<div class="rank-label bottom-label">↓ #${ranking.length} Least Favourite</div>`;
             return html;
         }
 
