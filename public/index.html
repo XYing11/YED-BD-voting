@@ -827,8 +827,6 @@
                         ranking = shuffleArray(cat.candidates.map(c => c.id));
                         currentRankings[cat.id] = ranking;
                     }
-                    html += `<p class="ranking-instructions">Drag <strong>⠿</strong> to reorder</p>`;
-
                     html += `<div class="rank-label top-label">#1 ↑ Favourite</div>`;
                     html += `<div class="drag-list" id="draglist-${cat.id}">`;
                     for (let i = 0; i < ranking.length; i++) {
