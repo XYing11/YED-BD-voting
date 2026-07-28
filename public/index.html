@@ -219,6 +219,23 @@
             min-height: 50px;
         }
 
+        .rank-label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #999;
+            padding: 6px 12px;
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+
+        .rank-label.top-label {
+            color: #7928ca;
+        }
+
+        .rank-label.bottom-label {
+            color: #999;
+        }
+
         .drag-list .candidate {
             transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
         }
@@ -810,23 +827,22 @@
                         ranking = shuffleArray(cat.candidates.map(c => c.id));
                         currentRankings[cat.id] = ranking;
                     }
-                    html += `<p class="ranking-instructions">Drag <strong>⠿</strong> to reorder: <strong>#1 = Best</strong>, <strong>#${cat.candidates.length} = Last</strong></p>`;
+                    html += `<p class="ranking-instructions">Drag <strong>⠿</strong> to reorder</p>`;
 
+                    html += `<div class="rank-label top-label">#1 ↑ Favourite</div>`;
                     html += `<div class="drag-list" id="draglist-${cat.id}">`;
                     for (let i = 0; i < ranking.length; i++) {
                         const cand = cat.candidates.find(c => c.id === ranking[i]);
-                        const rankNum = i + 1;
-                        const badgeClass = rankNum <= 5 ? `rank-${rankNum}` : 'rank-other';
 
                         html += `
                             <div class="candidate ranked" draggable="true" data-category="${cat.id}" data-id="${ranking[i]}">
                                 <div class="drag-handle">⠿</div>
-                                <div class="rank-badge ${badgeClass}">${rankNum}</div>
                                 <span class="candidate-label">${cand ? cand.label : ranking[i]}</span>
                             </div>
                         `;
                     }
                     html += `</div>`;
+                    html += `<div class="rank-label bottom-label">↓ #${ranking.length} Least Favourite</div>`;
 
                     html += `<button class="vote-btn" id="btn-${cat.id}" onclick="submitRanking('${cat.id}')">${isChanging ? 'Confirm Change' : 'Submit Ranking'}</button>`;
 
@@ -937,7 +953,6 @@
             } else {
                 list.insertBefore(draggedEl, target.nextSibling);
             }
-            updateRankBadges(draggedCategory);
         }
 
         function handleDrop(e) {
@@ -990,7 +1005,6 @@
                 } else {
                     list.insertBefore(draggedEl, target.nextSibling);
                 }
-                updateRankBadges(draggedCategory);
             }
         }
 
@@ -999,21 +1013,6 @@
             draggedEl.classList.remove('dragging');
             draggedEl.classList.remove('touch-active');
             finishDrag();
-        }
-
-        // Update rank badges in-place without full re-render (keeps animation smooth)
-        function updateRankBadges(categoryId) {
-            const list = document.getElementById(`draglist-${categoryId}`);
-            if (!list) return;
-            const items = list.children;
-            for (let i = 0; i < items.length; i++) {
-                const badge = items[i].querySelector('.rank-badge');
-                if (badge) {
-                    badge.textContent = i + 1;
-                    // Update badge class
-                    badge.className = 'rank-badge ' + (i < 5 ? `rank-${i + 1}` : 'rank-other');
-                }
-            }
         }
 
         function finishDrag() {
