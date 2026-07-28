@@ -156,57 +156,106 @@
             align-items: center;
             background: #f8f9fa;
             border: 2px solid #e9ecef;
-            border-radius: 10px;
-            padding: 12px 16px;
-            margin-bottom: 8px;
-            cursor: pointer;
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin-bottom: 10px;
+            cursor: default;
             transition: all 0.2s ease;
             user-select: none;
+            min-height: 64px;
+            position: relative;
         }
 
         .candidate:hover {
-            border-color: #7928ca;
-            background: #faf5ff;
-        }
-
-        .candidate:active {
-            transform: scale(0.97);
-            opacity: 0.8;
+            border-color: #d0d0d0;
         }
 
         @media (hover: none) {
             .candidate:hover {
-                border-color: inherit;
-                background: inherit;
+                border-color: #e9ecef;
             }
         }
 
         .candidate.dragging {
-            opacity: 0.5;
+            opacity: 0.85;
             border-color: #7928ca;
             background: #f3e8ff;
-            box-shadow: 0 4px 20px rgba(121, 40, 202, 0.2);
+            box-shadow: 0 8px 30px rgba(121, 40, 202, 0.25);
+            transform: scale(1.03);
+            z-index: 100;
         }
 
         .candidate.touch-active {
             border-color: #7928ca;
             background: #faf5ff;
+            box-shadow: 0 4px 15px rgba(121, 40, 202, 0.15);
         }
 
         .drag-handle {
-            font-size: 1.1rem;
-            color: #aaa;
-            margin-right: 10px;
+            font-size: 1.4rem;
+            color: #999;
+            margin-right: 12px;
             cursor: grab;
             user-select: none;
+            padding: 8px 6px;
+            border-radius: 6px;
+            transition: background 0.2s, color 0.2s;
+            touch-action: none;
+        }
+
+        .drag-handle:hover {
+            background: rgba(121, 40, 202, 0.08);
+            color: #7928ca;
         }
 
         .drag-handle:active {
             cursor: grabbing;
+            background: rgba(121, 40, 202, 0.15);
+            color: #7928ca;
         }
 
         .drag-list {
             min-height: 50px;
+        }
+
+        /* Move buttons */
+        .move-buttons {
+            display: flex;
+            flex-direction: column;
+            margin-left: auto;
+            gap: 2px;
+        }
+
+        .move-btn {
+            background: #eee;
+            border: none;
+            border-radius: 6px;
+            width: 36px;
+            height: 28px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #555;
+            transition: background 0.15s, color 0.15s;
+            touch-action: manipulation;
+        }
+
+        .move-btn:hover {
+            background: #7928ca;
+            color: white;
+        }
+
+        .move-btn:active {
+            transform: scale(0.9);
+        }
+
+        .move-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            background: #eee;
+            color: #555;
         }
 
         .candidate.ranked {
@@ -463,23 +512,34 @@
             .ranking-instructions { font-size: 0.75rem; }
 
             .candidate {
-                padding: 14px 14px;
-                margin-bottom: 6px;
+                padding: 16px 14px;
+                margin-bottom: 8px;
                 border-radius: 12px;
-                min-height: 52px;
+                min-height: 68px;
             }
 
-            .candidate-label { font-size: 0.95rem; }
+            .candidate-label { font-size: 1rem; }
+
+            .drag-handle {
+                font-size: 1.5rem;
+                padding: 10px 8px;
+            }
 
             .rank-badge {
-                width: 36px;
-                height: 36px;
-                font-size: 0.9rem;
+                width: 38px;
+                height: 38px;
+                font-size: 0.95rem;
+            }
+
+            .move-btn {
+                width: 40px;
+                height: 32px;
+                font-size: 0.95rem;
             }
 
             .vote-btn {
-                padding: 16px;
-                font-size: 1.05rem;
+                padding: 18px;
+                font-size: 1.1rem;
                 border-radius: 12px;
             }
 
@@ -735,23 +795,31 @@
                     }
                 } else if (isOpen) {
                     // Show ranking interface - drag to reorder
-                    const ranking = currentRankings[cat.id] || cat.candidates.map(c => c.id);
-                    if (!currentRankings[cat.id]) {
+                    let ranking = currentRankings[cat.id];
+                    if (!ranking) {
+                        // Randomize initial order to avoid position bias
+                        ranking = shuffleArray(cat.candidates.map(c => c.id));
                         currentRankings[cat.id] = ranking;
                     }
-                    html += `<p class="ranking-instructions">Drag to reorder: <strong>#1 = Best</strong>, <strong>#${cat.candidates.length} = Last</strong></p>`;
+                    html += `<p class="ranking-instructions">Drag ☰ or use arrows to reorder: <strong>#1 = Best</strong>, <strong>#${cat.candidates.length} = Last</strong></p>`;
 
                     html += `<div class="drag-list" id="draglist-${cat.id}">`;
                     for (let i = 0; i < ranking.length; i++) {
                         const cand = cat.candidates.find(c => c.id === ranking[i]);
                         const rankNum = i + 1;
                         const badgeClass = rankNum <= 5 ? `rank-${rankNum}` : 'rank-other';
+                        const isFirst = i === 0;
+                        const isLast = i === ranking.length - 1;
 
                         html += `
                             <div class="candidate ranked rank-${rankNum}" draggable="true" data-category="${cat.id}" data-id="${ranking[i]}">
                                 <div class="drag-handle">☰</div>
                                 <div class="rank-badge ${badgeClass}">${rankNum}</div>
                                 <span class="candidate-label">${cand ? cand.label : ranking[i]}</span>
+                                <div class="move-buttons">
+                                    <button class="move-btn" onclick="moveItem('${cat.id}', '${ranking[i]}', -1)" ${isFirst ? 'disabled' : ''} aria-label="Move up">▲</button>
+                                    <button class="move-btn" onclick="moveItem('${cat.id}', '${ranking[i]}', 1)" ${isLast ? 'disabled' : ''} aria-label="Move down">▼</button>
+                                </div>
                             </div>
                         `;
                     }
@@ -798,12 +866,32 @@
             renderCategories();
         }
 
+        // Fisher-Yates shuffle
+        function shuffleArray(arr) {
+            const a = [...arr];
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
+
+        // Move item up or down by direction (-1 = up, 1 = down)
+        function moveItem(categoryId, itemId, direction) {
+            const ranking = currentRankings[categoryId];
+            if (!ranking) return;
+            const index = ranking.indexOf(itemId);
+            const newIndex = index + direction;
+            if (newIndex < 0 || newIndex >= ranking.length) return;
+
+            // Swap
+            [ranking[index], ranking[newIndex]] = [ranking[newIndex], ranking[index]];
+            renderCategories();
+        }
+
         // --- Drag and Drop ---
         let draggedEl = null;
         let draggedCategory = null;
-        let touchStartY = 0;
-        let touchCurrentEl = null;
-        let placeholder = null;
 
         function initDragListeners() {
             document.addEventListener('dragstart', handleDragStart);
@@ -811,13 +899,18 @@
             document.addEventListener('drop', handleDrop);
             document.addEventListener('dragend', handleDragEnd);
 
-            // Touch support for mobile
+            // Touch support for mobile - only from handle
             document.addEventListener('touchstart', handleTouchStart, { passive: false });
             document.addEventListener('touchmove', handleTouchMove, { passive: false });
             document.addEventListener('touchend', handleTouchEnd);
         }
 
         function handleDragStart(e) {
+            // Only allow drag from handle
+            if (!e.target.closest('.drag-handle')) {
+                e.preventDefault();
+                return;
+            }
             const el = e.target.closest('.candidate[draggable]');
             if (!el) return;
             draggedEl = el;
@@ -855,18 +948,18 @@
             finishDrag();
         }
 
-        // Touch handlers for mobile
+        // Touch handlers for mobile - only initiate from handle
         function handleTouchStart(e) {
-            const el = e.target.closest('.candidate[draggable]');
+            const handle = e.target.closest('.drag-handle');
+            if (!handle) return;
+
+            const el = handle.closest('.candidate[draggable]');
             if (!el) return;
-            
+
+            e.preventDefault();
             draggedEl = el;
             draggedCategory = el.dataset.category;
-            touchStartY = e.touches[0].clientY;
-            
-            // Delay to distinguish scroll from drag
             el.classList.add('touch-active');
-            e.preventDefault();
         }
 
         function handleTouchMove(e) {
@@ -875,7 +968,12 @@
 
             draggedEl.classList.add('dragging');
             const touch = e.touches[0];
+
+            // Temporarily hide dragged element to find what's below
+            draggedEl.style.visibility = 'hidden';
             const elemBelow = document.elementFromPoint(touch.clientX, touch.clientY);
+            draggedEl.style.visibility = '';
+
             const target = elemBelow ? elemBelow.closest('.candidate[draggable]') : null;
 
             if (target && target !== draggedEl && target.dataset.category === draggedCategory) {
