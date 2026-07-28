@@ -181,6 +181,34 @@
             }
         }
 
+        .candidate.dragging {
+            opacity: 0.5;
+            border-color: #7928ca;
+            background: #f3e8ff;
+            box-shadow: 0 4px 20px rgba(121, 40, 202, 0.2);
+        }
+
+        .candidate.touch-active {
+            border-color: #7928ca;
+            background: #faf5ff;
+        }
+
+        .drag-handle {
+            font-size: 1.1rem;
+            color: #aaa;
+            margin-right: 10px;
+            cursor: grab;
+            user-select: none;
+        }
+
+        .drag-handle:active {
+            cursor: grabbing;
+        }
+
+        .drag-list {
+            min-height: 50px;
+        }
+
         .candidate.ranked {
             border-color: #7928ca;
             background: #f3e8ff;
@@ -706,30 +734,30 @@
                         html += `<div class="locked-message">🔒 Voting closed — your ranking is locked in</div>`;
                     }
                 } else if (isOpen) {
-                    // Show ranking interface
-                    const ranking = currentRankings[cat.id] || [];
-                    html += `<p class="ranking-instructions">Tap groups in order: <strong>Best</strong> to <strong>Last</strong></p>`;
+                    // Show ranking interface - drag to reorder
+                    const ranking = currentRankings[cat.id] || cat.candidates.map(c => c.id);
+                    if (!currentRankings[cat.id]) {
+                        currentRankings[cat.id] = ranking;
+                    }
+                    html += `<p class="ranking-instructions">Drag to reorder: <strong>#1 = Best</strong>, <strong>#${cat.candidates.length} = Last</strong></p>`;
 
-                    for (const cand of cat.candidates) {
-                        const rankIndex = ranking.indexOf(cand.id);
-                        const rankNum = rankIndex >= 0 ? rankIndex + 1 : 0;
-                        const rankClass = rankNum > 0 ? `ranked rank-${rankNum}` : '';
-                        const badgeClass = rankNum > 0 ? (rankNum <= 5 ? `rank-${rankNum}` : 'rank-other') : 'empty';
+                    html += `<div class="drag-list" id="draglist-${cat.id}">`;
+                    for (let i = 0; i < ranking.length; i++) {
+                        const cand = cat.candidates.find(c => c.id === ranking[i]);
+                        const rankNum = i + 1;
+                        const badgeClass = rankNum <= 5 ? `rank-${rankNum}` : 'rank-other';
 
                         html += `
-                            <div class="candidate ${rankClass}" onclick="toggleRank('${cat.id}', '${cand.id}')">
-                                <div class="rank-badge ${badgeClass}">${rankNum || '—'}</div>
-                                <span class="candidate-label">${cand.label}</span>
+                            <div class="candidate ranked rank-${rankNum}" draggable="true" data-category="${cat.id}" data-id="${ranking[i]}">
+                                <div class="drag-handle">☰</div>
+                                <div class="rank-badge ${badgeClass}">${rankNum}</div>
+                                <span class="candidate-label">${cand ? cand.label : ranking[i]}</span>
                             </div>
                         `;
                     }
+                    html += `</div>`;
 
-                    const canSubmit = ranking.length === cat.candidates.length;
-                    html += `<button class="vote-btn" id="btn-${cat.id}" onclick="submitRanking('${cat.id}')" ${canSubmit ? '' : 'disabled'}>${isChanging ? 'Confirm Change' : 'Submit Ranking'}</button>`;
-
-                    if (ranking.length > 0) {
-                        html += `<button class="clear-btn" onclick="clearRanking('${cat.id}')">Clear selection</button>`;
-                    }
+                    html += `<button class="vote-btn" id="btn-${cat.id}" onclick="submitRanking('${cat.id}')">${isChanging ? 'Confirm Change' : 'Submit Ranking'}</button>`;
 
                     if (isChanging) {
                         html += `<button class="cancel-btn" onclick="cancelChange('${cat.id}')">Cancel</button>`;
@@ -762,30 +790,133 @@
         }
 
         function toggleRank(categoryId, candidateId) {
-            if (votedCategories[categoryId] && !changingCategories[categoryId]) return;
-
-            if (!currentRankings[categoryId]) {
-                currentRankings[categoryId] = [];
-            }
-
-            const ranking = currentRankings[categoryId];
-            const existingIndex = ranking.indexOf(candidateId);
-
-            if (existingIndex >= 0) {
-                // Remove from ranking (tap again to deselect)
-                ranking.splice(existingIndex, 1);
-            } else {
-                // Add to ranking (no limit - rank all candidates)
-                ranking.push(candidateId);
-            }
-
-            renderCategories();
+            // No longer used - drag to reorder instead
         }
 
         function clearRanking(categoryId) {
             currentRankings[categoryId] = [];
             renderCategories();
         }
+
+        // --- Drag and Drop ---
+        let draggedEl = null;
+        let draggedCategory = null;
+        let touchStartY = 0;
+        let touchCurrentEl = null;
+        let placeholder = null;
+
+        function initDragListeners() {
+            document.addEventListener('dragstart', handleDragStart);
+            document.addEventListener('dragover', handleDragOver);
+            document.addEventListener('drop', handleDrop);
+            document.addEventListener('dragend', handleDragEnd);
+
+            // Touch support for mobile
+            document.addEventListener('touchstart', handleTouchStart, { passive: false });
+            document.addEventListener('touchmove', handleTouchMove, { passive: false });
+            document.addEventListener('touchend', handleTouchEnd);
+        }
+
+        function handleDragStart(e) {
+            const el = e.target.closest('.candidate[draggable]');
+            if (!el) return;
+            draggedEl = el;
+            draggedCategory = el.dataset.category;
+            el.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            const target = e.target.closest('.candidate[draggable]');
+            if (!target || target === draggedEl) return;
+            if (target.dataset.category !== draggedCategory) return;
+
+            const list = target.parentElement;
+            const rect = target.getBoundingClientRect();
+            const midY = rect.top + rect.height / 2;
+
+            if (e.clientY < midY) {
+                list.insertBefore(draggedEl, target);
+            } else {
+                list.insertBefore(draggedEl, target.nextSibling);
+            }
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            finishDrag();
+        }
+
+        function handleDragEnd(e) {
+            if (draggedEl) {
+                draggedEl.classList.remove('dragging');
+            }
+            finishDrag();
+        }
+
+        // Touch handlers for mobile
+        function handleTouchStart(e) {
+            const el = e.target.closest('.candidate[draggable]');
+            if (!el) return;
+            
+            draggedEl = el;
+            draggedCategory = el.dataset.category;
+            touchStartY = e.touches[0].clientY;
+            
+            // Delay to distinguish scroll from drag
+            el.classList.add('touch-active');
+            e.preventDefault();
+        }
+
+        function handleTouchMove(e) {
+            if (!draggedEl) return;
+            e.preventDefault();
+
+            draggedEl.classList.add('dragging');
+            const touch = e.touches[0];
+            const elemBelow = document.elementFromPoint(touch.clientX, touch.clientY);
+            const target = elemBelow ? elemBelow.closest('.candidate[draggable]') : null;
+
+            if (target && target !== draggedEl && target.dataset.category === draggedCategory) {
+                const list = target.parentElement;
+                const rect = target.getBoundingClientRect();
+                const midY = rect.top + rect.height / 2;
+
+                if (touch.clientY < midY) {
+                    list.insertBefore(draggedEl, target);
+                } else {
+                    list.insertBefore(draggedEl, target.nextSibling);
+                }
+            }
+        }
+
+        function handleTouchEnd(e) {
+            if (!draggedEl) return;
+            draggedEl.classList.remove('dragging');
+            draggedEl.classList.remove('touch-active');
+            finishDrag();
+        }
+
+        function finishDrag() {
+            if (!draggedEl || !draggedCategory) {
+                draggedEl = null;
+                draggedCategory = null;
+                return;
+            }
+
+            const list = document.getElementById(`draglist-${draggedCategory}`);
+            if (list) {
+                const newOrder = Array.from(list.children).map(el => el.dataset.id);
+                currentRankings[draggedCategory] = newOrder;
+                renderCategories();
+            }
+
+            draggedEl = null;
+            draggedCategory = null;
+        }
+
+        initDragListeners();
 
         function startChangeVote(categoryId) {
             changingCategories[categoryId] = true;
@@ -802,7 +933,10 @@
         async function submitRanking(categoryId) {
             const ranking = currentRankings[categoryId];
             const cat = config.categories.find(c => c.id === categoryId);
-            if (!ranking || !cat || ranking.length !== cat.candidates.length) return;
+            if (!ranking || !cat || ranking.length !== cat.candidates.length) {
+                alert('Please arrange all groups before submitting.');
+                return;
+            }
 
             const btn = document.getElementById(`btn-${categoryId}`);
             btn.disabled = true;
