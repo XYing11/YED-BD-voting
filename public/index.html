@@ -159,7 +159,7 @@
             border-radius: 12px;
             padding: 14px 16px;
             margin-bottom: 10px;
-            cursor: default;
+            cursor: grab;
             transition: all 0.2s ease;
             user-select: none;
             min-height: 64px;
@@ -921,11 +921,6 @@
         }
 
         function handleDragStart(e) {
-            // Only allow drag from handle
-            if (!e.target.closest('.drag-handle')) {
-                e.preventDefault();
-                return;
-            }
             const el = e.target.closest('.candidate[draggable]');
             if (!el) return;
             draggedEl = el;
