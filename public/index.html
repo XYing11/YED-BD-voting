@@ -907,6 +907,7 @@
         // --- Drag and Drop ---
         let draggedEl = null;
         let draggedCategory = null;
+        let dragFinished = false;
 
         function initDragListeners() {
             document.addEventListener('dragstart', handleDragStart);
@@ -925,25 +926,35 @@
             if (!el) return;
             draggedEl = el;
             draggedCategory = el.dataset.category;
+            dragFinished = false;
             el.classList.add('dragging');
             e.dataTransfer.effectAllowed = 'move';
+            // Set drag image to avoid ghost duplication issues
+            e.dataTransfer.setData('text/plain', el.dataset.id);
         }
 
         function handleDragOver(e) {
             e.preventDefault();
+            if (!draggedEl || dragFinished) return;
             const target = e.target.closest('.candidate[draggable]');
             if (!target || target === draggedEl) return;
             if (target.dataset.category !== draggedCategory) return;
 
-            const list = target.parentElement;
-            const rect = target.getBoundingClientRect();
-            const midY = rect.top + rect.height / 2;
+            // Swap in the ranking array instead of DOM manipulation
+            const ranking = currentRankings[draggedCategory];
+            const draggedId = draggedEl.dataset.id;
+            const targetId = target.dataset.id;
+            const draggedIdx = ranking.indexOf(draggedId);
+            const targetIdx = ranking.indexOf(targetId);
 
-            if (e.clientY < midY) {
-                list.insertBefore(draggedEl, target);
-            } else {
-                list.insertBefore(draggedEl, target.nextSibling);
-            }
+            if (draggedIdx === -1 || targetIdx === -1) return;
+
+            // Swap positions
+            ranking.splice(draggedIdx, 1);
+            ranking.splice(targetIdx, 0, draggedId);
+
+            // Re-render the list
+            renderDragList(draggedCategory);
         }
 
         function handleDrop(e) {
@@ -952,10 +963,32 @@
         }
 
         function handleDragEnd(e) {
-            if (draggedEl) {
-                draggedEl.classList.remove('dragging');
-            }
             finishDrag();
+        }
+
+        function renderDragList(categoryId) {
+            const list = document.getElementById(`draglist-${categoryId}`);
+            if (!list) return;
+            const cat = config.categories.find(c => c.id === categoryId);
+            const ranking = currentRankings[categoryId];
+
+            let html = '';
+            for (let i = 0; i < ranking.length; i++) {
+                const cand = cat.candidates.find(c => c.id === ranking[i]);
+                const isDragged = draggedEl && draggedEl.dataset.id === ranking[i];
+                html += `
+                    <div class="candidate ranked ${isDragged ? 'dragging' : ''}" draggable="true" data-category="${categoryId}" data-id="${ranking[i]}">
+                        <div class="drag-handle">⠿</div>
+                        <span class="candidate-label">${cand ? cand.label : ranking[i]}</span>
+                    </div>
+                `;
+            }
+            list.innerHTML = html;
+
+            // Re-acquire draggedEl reference after re-render
+            if (draggedEl) {
+                draggedEl = list.querySelector(`[data-id="${draggedEl.dataset.id}"]`);
+            }
         }
 
         // Touch handlers for mobile - only initiate from handle
@@ -969,11 +1002,12 @@
             e.preventDefault();
             draggedEl = el;
             draggedCategory = el.dataset.category;
+            dragFinished = false;
             el.classList.add('touch-active');
         }
 
         function handleTouchMove(e) {
-            if (!draggedEl) return;
+            if (!draggedEl || dragFinished) return;
             e.preventDefault();
 
             draggedEl.classList.add('dragging');
@@ -987,37 +1021,33 @@
             const target = elemBelow ? elemBelow.closest('.candidate[draggable]') : null;
 
             if (target && target !== draggedEl && target.dataset.category === draggedCategory) {
-                const list = target.parentElement;
-                const rect = target.getBoundingClientRect();
-                const midY = rect.top + rect.height / 2;
+                const ranking = currentRankings[draggedCategory];
+                const draggedId = draggedEl.dataset.id;
+                const targetId = target.dataset.id;
+                const draggedIdx = ranking.indexOf(draggedId);
+                const targetIdx = ranking.indexOf(targetId);
 
-                if (touch.clientY < midY) {
-                    list.insertBefore(draggedEl, target);
-                } else {
-                    list.insertBefore(draggedEl, target.nextSibling);
-                }
+                if (draggedIdx === -1 || targetIdx === -1) return;
+
+                ranking.splice(draggedIdx, 1);
+                ranking.splice(targetIdx, 0, draggedId);
+
+                renderDragList(draggedCategory);
             }
         }
 
         function handleTouchEnd(e) {
             if (!draggedEl) return;
-            draggedEl.classList.remove('dragging');
-            draggedEl.classList.remove('touch-active');
             finishDrag();
         }
 
         function finishDrag() {
-            if (!draggedEl || !draggedCategory) {
-                draggedEl = null;
-                draggedCategory = null;
-                return;
-            }
+            if (dragFinished) return;
+            dragFinished = true;
 
-            const list = document.getElementById(`draglist-${draggedCategory}`);
-            if (list) {
-                const newOrder = Array.from(list.children).map(el => el.dataset.id);
-                currentRankings[draggedCategory] = newOrder;
-                renderCategories();
+            if (draggedEl) {
+                draggedEl.classList.remove('dragging');
+                draggedEl.classList.remove('touch-active');
             }
 
             draggedEl = null;
