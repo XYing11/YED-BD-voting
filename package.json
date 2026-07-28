@@ -1,0 +1,8 @@
+{
+  "name": "ranking-tool",
+  "version": "1.0.0",
+  "description": "A ranked voting tool for event awards, deployed on Vercel",
+  "dependencies": {
+    "@upstash/redis": "1.34.3"
+  }
+}

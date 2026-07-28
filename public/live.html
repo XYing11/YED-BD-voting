@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Results - Best Dress Voting</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Righteous&family=Poppins:wght@400;600;700;800&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            min-height: 100vh;
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Animated disco background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background:
+                radial-gradient(circle at 20% 80%, rgba(255, 0, 128, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 80% 20%, rgba(0, 255, 255, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 60% 60%, rgba(255, 215, 0, 0.08) 0%, transparent 40%);
+            animation: disco-rotate 12s ease-in-out infinite alternate;
+            pointer-events: none;
+        }
+
+        @keyframes disco-rotate {
+            0% { transform: rotate(0deg) scale(1); }
+            100% { transform: rotate(5deg) scale(1.05); }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .header h1 {
+            font-family: 'Righteous', cursive;
+            font-size: 3rem;
+            background: linear-gradient(135deg, #ff0080, #7928ca, #00d4ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+
+        .header .theme-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #ff6b35, #f7c948, #e91e9c);
+            color: white;
+            font-size: 1rem;
+            font-weight: 700;
+            padding: 6px 20px;
+            border-radius: 25px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .live-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(40, 167, 69, 0.2);
+            border: 1px solid #28a745;
+            padding: 6px 16px;
+            border-radius: 20px;
+            margin-top: 12px;
+            color: #28a745;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .live-dot {
+            width: 10px;
+            height: 10px;
+            background: #28a745;
+            border-radius: 50%;
+            animation: blink 1.5s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        /* Categories grid */
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .category-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 32px;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        .category-card.is-ended {
+            /* Keep full opacity to show champion clearly */
+        }
+
+        .category-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+        }
+
+        .category-card-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .category-badge {
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .category-badge.open {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .category-badge.ended {
+            background: #fde8e8;
+            color: #e74c3c;
+        }
+
+        .category-badge.closed {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        /* Result bars */
+        .result-item {
+            margin-bottom: 18px;
+        }
+
+        .result-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 6px;
+        }
+
+        .result-count {
+            font-size: 0.95rem;
+            color: #666;
+            font-weight: 600;
+        }
+
+        .result-bar-bg {
+            background: #e9ecef;
+            border-radius: 12px;
+            height: 36px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .result-bar {
+            height: 100%;
+            border-radius: 12px;
+            transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+            min-width: 0;
+            position: relative;
+            width: 0; /* Start at 0, animate to target */
+        }
+
+        .result-bar.animate-in {
+            animation: barGrow 1.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        .result-bar.champion, .result-bar.rank-1 {
+            background: linear-gradient(135deg, #F7C948, #D4AF37);
+        }
+
+        .result-bar.rank-2 {
+            background: linear-gradient(135deg, #B8C4D4, #8E9AAF);
+        }
+
+        .result-bar.rank-3 {
+            background: linear-gradient(135deg, #CD7F32, #A0522D);
+        }
+
+        .result-bar.rank-4 {
+            background: linear-gradient(135deg, #2ECC71, #27AE60);
+        }
+
+        .result-bar.rank-5 {
+            background: linear-gradient(135deg, #5DADE2, #2E86C1);
+        }
+
+        .result-bar.normal {
+            background: linear-gradient(135deg, #888, #666);
+        }
+
+        .result-bar.dimmed {
+            opacity: 0.5;
+        }
+
+        /* Rank badges */
+        .rank-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            font-size: 0.7rem;
+            font-weight: 800;
+            margin-right: 8px;
+            flex-shrink: 0;
+        }
+
+        .rank-badge.rank-1 {
+            background: linear-gradient(135deg, #F7C948, #D4AF37);
+            color: white;
+        }
+
+        .rank-badge.rank-2 {
+            background: linear-gradient(135deg, #B8C4D4, #8E9AAF);
+            color: white;
+        }
+
+        .rank-badge.rank-3 {
+            background: linear-gradient(135deg, #CD7F32, #A0522D);
+            color: white;
+        }
+
+        .rank-badge.rank-4 {
+            background: linear-gradient(135deg, #2ECC71, #27AE60);
+            color: white;
+        }
+
+        .rank-badge.rank-5 {
+            background: linear-gradient(135deg, #5DADE2, #2E86C1);
+            color: white;
+        }
+
+        .rank-badge.rank-other {
+            background: linear-gradient(135deg, #888, #666);
+            color: white;
+        }
+
+        .result-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #333;
+            display: flex;
+            align-items: center;
+        }
+
+        .result-name.is-champion {
+            color: #7928ca;
+            font-weight: 800;
+        }
+
+        .result-name.is-dimmed {
+            color: #999;
+        }
+
+        /* Leading reason shown during voting */
+        .leading-reason {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 0.8rem;
+            color: #7928ca;
+            font-weight: 600;
+            background: rgba(121, 40, 202, 0.08);
+            border-radius: 8px;
+            padding: 8px 12px;
+        }
+
+        /* Live vote counter */
+        .vote-counter {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 16px;
+            padding: 10px;
+            background: rgba(121, 40, 202, 0.05);
+            border-radius: 10px;
+        }
+
+        .vote-counter .counter-icon {
+            font-size: 1.2rem;
+        }
+
+        .vote-counter .counter-number {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #7928ca;
+            display: inline-block;
+            transition: transform 0.3s ease;
+        }
+
+        .vote-counter .counter-number.tick {
+            animation: counterTick 0.4s ease;
+        }
+
+        @keyframes counterTick {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); color: #ff0080; }
+            100% { transform: scale(1); }
+        }
+
+        .vote-counter .counter-label {
+            font-size: 0.8rem;
+            color: #888;
+            font-weight: 600;
+        }
+
+        .result-pct {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: white;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+
+        .total-votes {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 1rem;
+            color: #888;
+            font-weight: 600;
+        }
+
+        .total-votes .count {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #7928ca;
+            display: block;
+        }
+
+        .champion-banner {
+            text-align: center;
+            margin-top: 20px;
+            padding: 20px;
+            background: linear-gradient(135deg, #fff9e6, #fff3cc, #ffe8a0);
+            border-radius: 16px;
+            border: 3px solid #f7c948;
+            box-shadow: 0 4px 20px rgba(247, 201, 72, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .champion-banner::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(247, 201, 72, 0.15) 0%, transparent 60%);
+            animation: championShine 3s ease-in-out infinite;
+        }
+
+        @keyframes championShine {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.2); opacity: 1; }
+        }
+
+        .champion-banner .crown {
+            font-size: 3rem;
+            animation: crownBounce 2s ease-in-out infinite;
+            position: relative;
+        }
+
+        @keyframes crownBounce {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            25% { transform: translateY(-4px) rotate(-3deg); }
+            75% { transform: translateY(-4px) rotate(3deg); }
+        }
+
+        .champion-banner .name {
+            font-family: 'Righteous', cursive;
+            font-size: 1.6rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #7928ca, #ff0080);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-top: 6px;
+            position: relative;
+        }
+
+        .champion-banner .label {
+            font-size: 0.85rem;
+            color: #b8860b;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-weight: 700;
+            position: relative;
+        }
+
+        /* Waiting state */
+        .waiting-state {
+            text-align: center;
+            padding: 80px 40px;
+            position: relative;
+        }
+
+        .waiting-state .icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .waiting-state h2 {
+            font-family: 'Righteous', cursive;
+            font-size: 2rem;
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        .waiting-state p {
+            color: rgba(255,255,255,0.7);
+            font-size: 1.1rem;
+        }
+
+        /* Ended state */
+        .ended-state {
+            text-align: center;
+            padding: 80px 40px;
+        }
+
+        .ended-state .icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .ended-state h2 {
+            font-family: 'Righteous', cursive;
+            font-size: 2.5rem;
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        .ended-state p {
+            color: rgba(255,255,255,0.7);
+            font-size: 1.2rem;
+        }
+
+        /* No votes */
+        .no-votes-msg {
+            text-align: center;
+            color: #aaa;
+            font-size: 1rem;
+            padding: 30px;
+            font-style: italic;
+        }
+
+        /* Tie-breaker indicator */
+        .tie-breaker-note {
+            text-align: center;
+            margin-top: 8px;
+            font-size: 0.75rem;
+            color: #999;
+            font-style: italic;
+            background: rgba(121, 40, 202, 0.05);
+            border-radius: 8px;
+            padding: 6px 12px;
+        }
+
+        .tie-breaker-note .icon {
+            font-size: 0.75rem;
+            margin-right: 4px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            body { padding: 20px; }
+            .header h1 { font-size: 2rem; }
+            .categories-grid { grid-template-columns: 1fr; }
+            .category-card { padding: 24px; }
+        }
+
+        /* Full-screen projector mode button */
+        .fullscreen-btn {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 8px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 600;
+            transition: all 0.2s;
+            backdrop-filter: blur(4px);
+        }
+
+        .fullscreen-btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        /* Participant count (per category) */
+        .participant-count {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-left: 8px;
+            font-size: inherit;
+            font-weight: 800;
+            opacity: 0.8;
+        }
+
+        /* QR Code overlay */
+        .qr-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 100;
+            background: white;
+            border-radius: 16px;
+            padding: 12px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+            text-align: center;
+        }
+
+        .qr-container img {
+            width: 120px;
+            height: 120px;
+            border-radius: 8px;
+        }
+
+        .qr-container .qr-label {
+            font-size: 0.65rem;
+            color: #666;
+            font-weight: 700;
+            margin-top: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Pulse animation on leader */
+        .result-item.is-leader .result-bar-bg {
+            animation: leaderPulse 2s ease-in-out infinite;
+            border: 2px solid rgba(247, 201, 72, 0.5);
+            border-radius: 14px;
+        }
+
+        @keyframes leaderPulse {
+            0%, 100% { box-shadow: 0 0 6px 2px rgba(247, 201, 72, 0.3); }
+            50% { box-shadow: 0 0 14px 5px rgba(247, 201, 72, 0.5); }
+        }
+
+        /* Full-screen projector mode styles */
+        body.projector-mode {
+            padding: 30px 50px;
+        }
+
+        body.projector-mode .header h1 {
+            font-size: 4rem;
+        }
+
+        body.projector-mode .header .theme-badge {
+            font-size: 1.3rem;
+            padding: 8px 28px;
+        }
+
+        body.projector-mode .live-indicator {
+            font-size: 1rem;
+            padding: 8px 20px;
+        }
+
+        body.projector-mode .categories-grid {
+            max-width: 1600px;
+            gap: 40px;
+        }
+
+        body.projector-mode .category-card {
+            padding: 40px;
+            border-radius: 24px;
+        }
+
+        body.projector-mode .category-card-title {
+            font-size: 1.8rem;
+        }
+
+        body.projector-mode .category-badge {
+            font-size: 0.85rem;
+            padding: 6px 14px;
+        }
+
+        body.projector-mode .result-name {
+            font-size: 1.5rem;
+        }
+
+        body.projector-mode .rank-badge {
+            width: 32px;
+            height: 32px;
+            font-size: 0.9rem;
+            margin-right: 12px;
+        }
+
+        body.projector-mode .result-bar-bg {
+            height: 48px;
+            border-radius: 14px;
+        }
+
+        body.projector-mode .result-item {
+            margin-bottom: 22px;
+        }
+
+        body.projector-mode .champion-banner {
+            padding: 28px;
+            border-radius: 20px;
+        }
+
+        body.projector-mode .champion-banner .crown {
+            font-size: 4rem;
+        }
+
+        body.projector-mode .champion-banner .name {
+            font-size: 2.2rem;
+        }
+
+        body.projector-mode .champion-banner .label {
+            font-size: 1rem;
+            letter-spacing: 4px;
+        }
+
+        body.projector-mode .qr-container {
+            padding: 16px;
+            border-radius: 20px;
+        }
+
+        body.projector-mode .qr-container img {
+            width: 160px;
+            height: 160px;
+        }
+
+        body.projector-mode .qr-container .qr-label {
+            font-size: 0.8rem;
+        }
+
+        body.projector-mode .fullscreen-btn {
+            font-size: 1rem;
+            padding: 10px 18px;
+        }
+
+        /* Confetti canvas */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        /* Champion reveal animation */
+        .champion-banner.reveal {
+            animation: championReveal 0.8s ease-out;
+        }
+
+        @keyframes championReveal {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .category-card.just-ended {
+            animation: cardGlow 2s ease-in-out;
+        }
+
+        @keyframes cardGlow {
+            0% { box-shadow: 0 15px 50px rgba(0, 0, 0, 0.3); }
+            50% { box-shadow: 0 15px 50px rgba(0, 0, 0, 0.3), 0 0 40px rgba(247, 201, 72, 0.6), 0 0 80px rgba(255, 107, 53, 0.3); }
+            100% { box-shadow: 0 15px 50px rgba(0, 0, 0, 0.3); }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="confetti-canvas"></canvas>
+    <button class="fullscreen-btn" onclick="toggleProjectorMode()">🖥️ Projector Mode</button>
+
+    <div class="header">
+        <h1 id="eventTitle">🪩 Year-End Dinner 2026</h1>
+        <div class="theme-badge" id="themeBadge">70s / 80s / 90s</div>
+        <div>
+            <span class="live-indicator"><span class="live-dot"></span> LIVE RESULTS</span>
+        </div>
+    </div>
+
+    <div id="content">
+        <div class="waiting-state">
+            <div class="icon">🪩</div>
+            <h2>Getting ready...</h2>
+            <p>Live results will appear here</p>
+        </div>
+    </div>
+
+    <div class="qr-container" id="qrContainer">
+        <img id="qrCode" src="" alt="Scan to vote">
+        <div class="qr-label">Scan to Vote</div>
+    </div>
+
+    <script>
+        let config = null;
+        let categoryStatus = {};
+        let previousStatus = {}; // Track previous status to detect transitions
+        let initialLoadDone = false; // Skip confetti on first load
+        let previousVoterCounts = {}; // Track voter counts for tick animation
+        let firstRender = true; // Track first render for bar animation
+
+        // === CONFETTI ENGINE ===
+        const confettiCanvas = document.getElementById('confetti-canvas');
+        const ctx = confettiCanvas.getContext('2d');
+        let confettiPieces = [];
+        let confettiAnimating = false;
+
+        function resizeCanvas() {
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        const CONFETTI_COLORS = [
+            '#ff0080', '#7928ca', '#00d4ff', '#f7c948', '#ff6b35',
+            '#28a745', '#e91e9c', '#ff4757', '#ffa502', '#2ed573',
+            '#1e90ff', '#ff6348', '#a55eea', '#26de81', '#fd79a8'
+        ];
+
+        function createConfettiPiece() {
+            return {
+                x: Math.random() * confettiCanvas.width,
+                y: -20,
+                size: Math.random() * 8 + 4,
+                color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)],
+                speedY: Math.random() * 4 + 2,
+                speedX: (Math.random() - 0.5) * 4,
+                rotation: Math.random() * 360,
+                rotationSpeed: (Math.random() - 0.5) * 10,
+                shape: Math.random() > 0.5 ? 'rect' : 'circle',
+                opacity: 1,
+                wobble: Math.random() * 10
+            };
+        }
+
+        function launchConfetti(duration = 4000) {
+            const startTime = Date.now();
+            confettiAnimating = true;
+
+            const spawnInterval = setInterval(() => {
+                if (Date.now() - startTime > duration) {
+                    clearInterval(spawnInterval);
+                    return;
+                }
+                for (let i = 0; i < 8; i++) {
+                    confettiPieces.push(createConfettiPiece());
+                }
+            }, 50);
+
+            if (!window._confettiLoop) {
+                window._confettiLoop = true;
+                animateConfetti();
+            }
+        }
+
+        function animateConfetti() {
+            ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+
+            confettiPieces = confettiPieces.filter(p => {
+                p.y += p.speedY;
+                p.x += p.speedX + Math.sin(p.wobble) * 0.5;
+                p.rotation += p.rotationSpeed;
+                p.wobble += 0.05;
+
+                // Fade out near bottom
+                if (p.y > confettiCanvas.height - 100) {
+                    p.opacity -= 0.02;
+                }
+
+                if (p.y > confettiCanvas.height || p.opacity <= 0) return false;
+
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate((p.rotation * Math.PI) / 180);
+                ctx.globalAlpha = p.opacity;
+                ctx.fillStyle = p.color;
+
+                if (p.shape === 'rect') {
+                    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                } else {
+                    ctx.beginPath();
+                    ctx.arc(0, 0, p.size / 2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                ctx.restore();
+                return true;
+            });
+
+            if (confettiPieces.length > 0) {
+                requestAnimationFrame(animateConfetti);
+            } else {
+                confettiAnimating = false;
+                window._confettiLoop = false;
+                ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            }
+        }
+
+        // === END CONFETTI ENGINE ===
+
+        // Projector mode toggle
+        function toggleProjectorMode() {
+            document.body.classList.toggle('projector-mode');
+            const btn = document.querySelector('.fullscreen-btn');
+            if (document.body.classList.contains('projector-mode')) {
+                btn.textContent = '🖥️ Exit Projector';
+                // Try to enter fullscreen
+                if (document.documentElement.requestFullscreen) {
+                    document.documentElement.requestFullscreen();
+                }
+            } else {
+                btn.textContent = '🖥️ Projector Mode';
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                }
+            }
+        }
+
+        // Listen for ESC exit fullscreen
+        document.addEventListener('fullscreenchange', () => {
+            if (!document.fullscreenElement && document.body.classList.contains('projector-mode')) {
+                document.body.classList.remove('projector-mode');
+                document.querySelector('.fullscreen-btn').textContent = '🖥️ Projector Mode';
+            }
+        });
+
+        // QR Code - generate on load
+        function generateQRCode() {
+            const votingUrl = window.location.origin + '/';
+            const qrImg = document.getElementById('qrCode');
+            qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(votingUrl)}&bgcolor=ffffff&color=302b63`;
+        }
+        generateQRCode();
+
+        async function init() {
+            try {
+                const configRes = await fetch('/api/config');
+                config = await configRes.json();
+
+                if (!config.categories) {
+                    document.getElementById('content').innerHTML = `
+                        <div class="waiting-state">
+                            <div class="icon">⏳</div>
+                            <h2>Setting up...</h2>
+                            <p>Poll is being configured</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                // Update header
+                document.getElementById('eventTitle').textContent = '🪩 ' + (config.eventTitle || 'Year-End Dinner');
+                if (config.theme) {
+                    document.getElementById('themeBadge').textContent = config.theme;
+                }
+
+                fetchResults();
+            } catch (e) {
+                console.error('Init error:', e);
+            }
+        }
+
+        async function fetchResults() {
+            try {
+                const [votesRes, statusRes] = await Promise.all([
+                    fetch('/api/votes'),
+                    fetch('/api/status')
+                ]);
+
+                const data = await votesRes.json();
+                const statusData = await statusRes.json();
+                const newStatus = statusData.categories || {};
+
+                // Detect if any category just ended (transition to "ended")
+                let justEnded = [];
+                if (initialLoadDone) {
+                    for (const cat of config.categories) {
+                        if (newStatus[cat.id] === 'ended' && categoryStatus[cat.id] !== 'ended') {
+                            justEnded.push(cat.id);
+                        }
+                    }
+                }
+
+                categoryStatus = newStatus;
+                initialLoadDone = true;
+
+                renderResults(data.votes, data.champions, data.tieBreakers || {}, data.meta || {}, justEnded);
+
+                // Launch confetti if a category just ended
+                if (justEnded.length > 0) {
+                    launchConfetti(30000);
+                }
+            } catch (e) {
+                console.error('Fetch error:', e);
+            }
+        }
+
+        function renderResults(votes, champions, tieBreakers, meta, justEnded = []) {
+            const contentEl = document.getElementById('content');
+
+            // Check if anything is active
+            const hasActivity = config.categories.some(cat =>
+                categoryStatus[cat.id] === 'open' || categoryStatus[cat.id] === 'ended'
+            );
+
+            if (!hasActivity) {
+                contentEl.innerHTML = `
+                    <div class="waiting-state">
+                        <div class="icon">🪩</div>
+                        <h2>Voting starts soon!</h2>
+                        <p>Stay tuned for the Best Dress competition</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Render category results
+            let html = '<div class="categories-grid">';
+
+            for (const cat of config.categories) {
+                const status = categoryStatus[cat.id] || 'closed';
+                if (status === 'closed') continue; // Don't show categories not yet opened
+
+                const catVotes = votes[cat.id] || {};
+                const champion = champions[cat.id] || null;
+                const totalPoints = Object.values(catVotes).reduce((s, v) => s + v, 0);
+                // Calculate points per voter dynamically based on candidate count
+                const numCands = cat.candidates.length;
+                const ptsPerVoter = numCands >= 3 ? (numCands * 2 + numCands + (numCands - 2) * (numCands - 1) / 2) : numCands * 2;
+                // Simpler: just sum the points array for this many candidates
+                const pointsArr = [];
+                if (numCands >= 3) {
+                    pointsArr.push(numCands * 2, numCands);
+                    for (let i = 2; i < numCands; i++) pointsArr.push(Math.max(numCands - i, 1));
+                } else {
+                    for (let i = 0; i < numCands; i++) pointsArr.push(Math.max(numCands - i, 1));
+                }
+                const sumPerVoter = pointsArr.reduce((a, b) => a + b, 0);
+                const totalVoters = sumPerVoter > 0 ? Math.round(totalPoints / sumPerVoter) : 0;
+
+                html += `<div class="category-card ${status === 'ended' ? 'is-ended' : ''} ${justEnded.includes(cat.id) ? 'just-ended' : ''}">`;
+                html += `<div class="category-card-header">`;
+                html += `<span class="category-card-title">${cat.title}</span>`;
+                const voterCount = totalVoters > 0 ? `<span class="participant-count">👥 ${totalVoters}</span>` : '';
+                html += `<span class="category-badge ${status}">${status === 'open' ? '● Voting Open' : status === 'ended' ? '⏹ Ended' : 'Paused'} ${voterCount}</span>`;
+                html += `</div>`;
+
+                if (totalPoints === 0) {
+                    // Show all candidates with empty bars
+                    for (let rank = 0; rank < cat.candidates.length; rank++) {
+                        const cand = cat.candidates[rank];
+                        html += `
+                            <div class="result-item">
+                                <div class="result-info">
+                                    <span class="result-name">
+                                        <span class="rank-badge rank-other">—</span>
+                                        ${cand.label}
+                                    </span>
+                                </div>
+                                <div class="result-bar-bg">
+                                    <div class="result-bar normal" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        `;
+                    }
+                    if (status === 'open') {
+                        html += `<p class="no-votes-msg">Waiting for rankings...</p>`;
+                    }
+                } else {
+                    const sorted = cat.candidates
+                        .map(c => ({ ...c, points: catVotes[c.id] || 0 }))
+                        .sort((a, b) => b.points - a.points);
+
+                    const maxPoints = sorted[0].points;
+                    const isTied = sorted.filter(c => c.points === maxPoints).length > 1;
+
+                    // Compute display scores based on actual points
+                    // Only adjust bar length when candidates have the SAME points
+                    const displayScores = sorted.map((c, index) => {
+                        let display = maxPoints > 0 ? (c.points / maxPoints) * 100 : 0;
+                        return { ...c, displayPct: display, rank: index };
+                    });
+
+                    // Only nudge bars that have the same points as another candidate
+                    for (let i = 1; i < displayScores.length; i++) {
+                        if (displayScores[i].points === displayScores[i - 1].points && displayScores[i].points > 0) {
+                            // Same points as the one above — nudge down slightly
+                            displayScores[i].displayPct = displayScores[i - 1].displayPct - 5;
+                        }
+                    }
+
+                    // Clamp all values to minimum 10%
+                    for (const d of displayScores) {
+                        d.displayPct = Math.max(Math.round(d.displayPct), 10);
+                    }
+
+                    for (let rank = 0; rank < displayScores.length; rank++) {
+                        const cand = displayScores[rank];
+                        const pct = cand.displayPct;
+                        const isChamp = cand.id === champion;
+
+                        // Rank badge
+                        const rankNum = rank + 1;
+                        const rankClass = rankNum <= 5 ? `rank-${rankNum}` : 'rank-other';
+                        const rankLabel = rankNum;
+
+                        // Bar style - use rank-specific color
+                        let barClass = rankNum <= 5 ? `rank-${rankNum}` : 'normal';
+
+                        // Stagger animation delay per bar (only for open categories)
+                        const delay = status === 'open' ? rank * 0.15 : 0;
+                        const barWidth = status === 'ended' ? `width: ${pct}%` : `width: 0%; transition-delay: ${delay}s`;
+
+                        html += `
+                            <div class="result-item ${rank === 0 && status === 'open' ? 'is-leader' : ''}">
+                                <div class="result-info">
+                                    <span class="result-name ${isChamp ? 'is-champion' : ''}">
+                                        <span class="rank-badge ${rankClass}">${isChamp ? '👑' : rankLabel}</span>
+                                        ${cand.label}
+                                    </span>
+                                </div>
+                                <div class="result-bar-bg">
+                                    <div class="result-bar ${barClass}" ${status === 'open' ? `data-target="${pct}"` : ''} style="${barWidth}">
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }
+
+                    previousVoterCounts[cat.id] = totalVoters;
+                    // Show tie-breaker reason while voting is open (when tie exists)
+                    if (status === 'open' && isTied && champion) {
+                        const tieMethod = tieBreakers[cat.id];
+                        if (tieMethod && tieMethod !== 'points') {
+                            const reasons = {
+                                'first_place_votes': '🏅 Leading by most #1 votes',
+                                'appearances': '📊 Leading by most ballot appearances',
+                                'earliest_vote': '⏱️ Leading by earliest first vote'
+                            };
+                            html += `
+                                <div class="leading-reason">
+                                    ${reasons[tieMethod] || 'Tie-breaker active'}
+                                </div>
+                            `;
+                        }
+                    }
+
+                    // Show champion banner if ended
+                    if (status === 'ended' && champion) {
+                        const champLabel = cat.candidates.find(c => c.id === champion);
+                        const revealClass = justEnded.includes(cat.id) ? 'reveal' : '';
+                        html += `
+                            <div class="champion-banner ${revealClass}">
+                                <div class="label">Champion</div>
+                                <div class="crown">👑</div>
+                                <div class="name">${champLabel ? champLabel.label : champion}</div>
+                            </div>
+                        `;
+
+                        // Show tie-breaker reasoning if a tie-breaker was needed
+                        const tieMethod = tieBreakers[cat.id];
+                        if (tieMethod && tieMethod !== 'points') {
+                            const reasons = {
+                                'first_place_votes': '🏅 Won by most #1 votes',
+                                'appearances': '📊 Won by most ballot appearances',
+                                'earliest_vote': '⏱️ Won by earliest first vote received'
+                            };
+                            html += `
+                                <div class="tie-breaker-note">
+                                    <span class="icon">⚖️</span> ${reasons[tieMethod] || 'Tie-breaker applied'}
+                                </div>
+                            `;
+                        }
+                    }
+                }
+
+                html += `</div>`;
+            }
+
+            html += '</div>';
+            contentEl.innerHTML = html;
+
+            // Trigger bar animations after DOM update
+            requestAnimationFrame(() => {
+                const bars = contentEl.querySelectorAll('.result-bar[data-target]');
+                bars.forEach(bar => {
+                    bar.style.width = bar.dataset.target + '%';
+                });
+            });
+        }
+
+        // Init and auto-refresh every 2 seconds
+        init();
+        setInterval(fetchResults, 2000);
+    </script>
+</body>
+</html>
