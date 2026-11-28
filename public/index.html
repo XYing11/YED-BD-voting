@@ -889,46 +889,45 @@
             // otherwise render as "undefined" labels/photos.
             sanitizeVotedCategories();
 
-            // Check if ALL categories have ended
-            if (config.categories && config.categories.every(cat => categoryStatus[cat.id] === 'ended')) {
-                contentEl.innerHTML = `
+            const allEnded = config.categories && config.categories.every(cat => categoryStatus[cat.id] === 'ended');
+            const hasAnyOpen = config.categories.some(cat => categoryStatus[cat.id] === 'open');
+            const hasAnyVoted = config.categories.some(cat => Array.isArray(votedCategories[cat.id]));
+
+            // Status message shown when nothing is open. Voters who already voted
+            // still see their locked-in ranking(s) below the message.
+            let statusMsg = '';
+            if (allEnded) {
+                statusMsg = `
                     <div class="closed-message">
                         <div class="icon">🎉</div>
                         <h2>Voting has ended!</h2>
                         <p>Thank you for participating. The results are in!</p>
                     </div>
                 `;
+            } else if (!hasAnyOpen) {
+                statusMsg = hasAnyVoted ? `
+                    <div class="closed-message">
+                        <div class="icon">🎶</div>
+                        <h2>Stay tuned — next category coming up!</h2>
+                        <p>The host will open the next round shortly.</p>
+                    </div>
+                ` : `
+                    <div class="closed-message">
+                        <div class="icon">⏳</div>
+                        <h2>Voting hasn't started yet</h2>
+                        <p>Please wait for the host to open voting. Stay tuned!</p>
+                    </div>
+                `;
+            }
+
+            if (statusMsg && !hasAnyVoted) {
+                contentEl.innerHTML = statusMsg;
                 return;
             }
 
-            const hasAnyOpen = config.categories.some(cat => categoryStatus[cat.id] === 'open');
-            const hasAnyVoted = config.categories.some(cat => !!votedCategories[cat.id]);
+            let html = statusMsg;
 
-            if (!hasAnyOpen) {
-                // No categories are open — show appropriate message
-                if (hasAnyVoted) {
-                    contentEl.innerHTML = `
-                        <div class="closed-message">
-                            <div class="icon">🎶</div>
-                            <h2>Stay tuned — next category coming up!</h2>
-                            <p>The host will open the next round shortly.</p>
-                        </div>
-                    `;
-                } else {
-                    contentEl.innerHTML = `
-                        <div class="closed-message">
-                            <div class="icon">⏳</div>
-                            <h2>Voting hasn't started yet</h2>
-                            <p>Please wait for the host to open voting. Stay tuned!</p>
-                        </div>
-                    `;
-                }
-                return;
-            }
-
-            let html = '';
-
-            // Progress indicator
+            // Progress indicator (only while something is open)
             const openCategories = config.categories.filter(cat => categoryStatus[cat.id] === 'open' || Array.isArray(votedCategories[cat.id]));
             const completedCategories = openCategories.filter(cat => Array.isArray(votedCategories[cat.id]) && !changingCategories[cat.id]);
             const totalCats = openCategories.length;
@@ -936,7 +935,7 @@
             const progressPct = totalCats > 0 ? Math.round((doneCats / totalCats) * 100) : 0;
             const isAllDone = doneCats === totalCats && totalCats > 0;
 
-            if (totalCats > 1) {
+            if (totalCats > 1 && hasAnyOpen) {
                 html += `
                     <div class="progress-bar-container">
                         <div class="progress-label">
