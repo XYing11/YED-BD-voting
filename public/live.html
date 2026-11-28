@@ -96,20 +96,20 @@
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            background: rgba(40, 167, 69, 0.2);
-            border: 1px solid #28a745;
-            padding: 6px 16px;
+            background: rgba(40, 167, 69, 0.25);
+            border: 1px solid #4cd964;
+            padding: 8px 20px;
             border-radius: 20px;
             margin-top: 12px;
-            color: #28a745;
-            font-size: 0.85rem;
-            font-weight: 600;
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 700;
         }
 
         .live-dot {
             width: 10px;
             height: 10px;
-            background: #28a745;
+            background: #4cd964;
             border-radius: 50%;
             animation: blink 1.5s infinite;
         }
@@ -124,7 +124,7 @@
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
             gap: 30px;
-            max-width: 1200px;
+            max-width: 1700px;
             margin: 0 auto;
             position: relative;
         }
@@ -762,9 +762,9 @@
 
         /* QR Code overlay */
         .qr-container {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
+            position: absolute;
+            top: 0;
+            left: 0;
             z-index: 100;
             background: white;
             border-radius: 16px;
@@ -774,18 +774,28 @@
         }
 
         .qr-container img {
-            width: 120px;
-            height: 120px;
+            width: 130px;
+            height: 130px;
             border-radius: 8px;
+            display: block;
         }
 
         .qr-container .qr-label {
-            font-size: 0.65rem;
-            color: #666;
-            font-weight: 700;
+            font-size: 0.8rem;
+            color: #333;
+            font-weight: 800;
             margin-top: 6px;
             text-transform: uppercase;
             letter-spacing: 0.5px;
+        }
+
+        @media (max-width: 1100px) {
+            /* Not enough room beside the title: put the QR in the flow above it */
+            .qr-container {
+                position: static;
+                display: inline-block;
+                margin-bottom: 16px;
+            }
         }
 
         /* Pulse animation on leader */
@@ -941,11 +951,13 @@
 
         /* Candidate Preview / Intro Mode */
         .preview-card {
-            background: rgba(255, 255, 255, 0.95);
+            background: rgba(20, 10, 50, 0.78);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
             border-radius: 20px;
             padding: 36px;
-            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.3);
-            max-width: 900px;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.4);
+            width: 100%;
             margin: 0 auto;
         }
 
@@ -955,23 +967,23 @@
         }
 
         .preview-card-title {
-            font-size: 1.8rem;
+            font-size: 2.4rem;
             font-weight: 700;
-            color: #333;
-            margin-bottom: 4px;
+            color: #fff;
+            margin-bottom: 8px;
         }
 
         .preview-card-subtitle {
-            font-size: 1rem;
-            color: #888;
-            font-weight: 400;
+            font-size: 1.3rem;
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 500;
         }
 
         .preview-candidates {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 24px;
-            justify-items: center;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 28px;
         }
 
         .preview-candidate {
@@ -998,38 +1010,39 @@
         }
 
         .preview-candidate-photo {
-            width: 160px;
-            height: 160px;
+            width: 210px;
+            height: 210px;
             border-radius: 16px;
             object-fit: cover;
-            border: 3px solid rgba(142, 68, 173, 0.3);
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            border: 3px solid rgba(255, 255, 255, 0.55);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.35);
             transition: transform 0.3s, box-shadow 0.3s;
             background: #f0e6ff;
         }
 
         .preview-candidate-photo:hover {
             transform: scale(1.05);
-            box-shadow: 0 12px 35px rgba(142, 68, 173, 0.3);
+            box-shadow: 0 12px 35px rgba(233, 30, 156, 0.4);
         }
 
         .preview-candidate-placeholder {
-            width: 160px;
-            height: 160px;
+            width: 210px;
+            height: 210px;
             border-radius: 16px;
             background: linear-gradient(135deg, #f0e6ff, #e8daff);
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 3.5rem;
-            border: 3px solid rgba(142, 68, 173, 0.2);
+            border: 3px solid rgba(255, 255, 255, 0.4);
         }
 
         .preview-candidate-name {
             margin-top: 12px;
-            font-size: 1.1rem;
-            font-weight: 600;
-            color: #333;
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #fff;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
         }
 
         .preview-badge {
@@ -1047,22 +1060,29 @@
 
         /* Projector mode adjustments for preview */
         body.projector-mode .preview-card {
-            max-width: 1100px;
             padding: 48px;
         }
 
         body.projector-mode .preview-card-title {
-            font-size: 2.4rem;
+            font-size: 3rem;
+        }
+
+        body.projector-mode .preview-card-subtitle {
+            font-size: 1.6rem;
         }
 
         body.projector-mode .preview-candidate-photo,
         body.projector-mode .preview-candidate-placeholder {
-            width: 200px;
-            height: 200px;
+            width: 260px;
+            height: 260px;
         }
 
         body.projector-mode .preview-candidate-name {
-            font-size: 1.3rem;
+            font-size: 2rem;
+        }
+
+        body.projector-mode .preview-badge {
+            font-size: 1rem;
         }
     </style>
 </head>
@@ -1071,12 +1091,15 @@
     <button class="fullscreen-btn" onclick="toggleProjectorMode()">🖥️ Projector Mode</button>
 
     <div class="header">
+        <div class="qr-container" id="qrContainer">
+            <img id="qrCode" src="" alt="Scan to vote">
+            <div class="qr-label">Scan to Vote</div>
+        </div>
         <div class="org-name">IWPB GTCM</div>
         <h1 id="eventTitle">The Era Mosaic</h1>
         <div class="theme-badge" id="themeBadge">70s / 80s / 90s</div>
-        <p class="subtitle">★ Year End Dinner 2026 ★</p>
         <div>
-            <span class="live-indicator"><span class="live-dot"></span> LIVE RESULTS</span>
+            <span class="live-indicator"><span class="live-dot"></span> <span id="liveLabel">LIVE RESULTS</span></span>
         </div>
     </div>
 
@@ -1086,11 +1109,6 @@
             <h2>Getting ready...</h2>
             <p>Live results will appear here</p>
         </div>
-    </div>
-
-    <div class="qr-container" id="qrContainer">
-        <img id="qrCode" src="" alt="Scan to vote">
-        <div class="qr-label">Scan to Vote</div>
     </div>
 
     <script>
@@ -1348,6 +1366,15 @@
 
                 // Check if any category is actively voting (needs live updates)
                 const hasOpenVoting = config.categories.some(cat => newStatus[cat.id] === 'open');
+
+                // Header pill reflects what is actually happening
+                const anyPreview = config.categories.some(cat => newStatus[cat.id] === 'preview');
+                const liveLabel = document.getElementById('liveLabel');
+                if (liveLabel) {
+                    liveLabel.textContent = hasOpenVoting ? 'VOTING OPEN'
+                        : anyPreview ? 'VOTING OPENS SOON'
+                        : 'LIVE RESULTS';
+                }
 
                 categoryStatus = newStatus;
                 initialLoadDone = true;
