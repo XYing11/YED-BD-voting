@@ -976,9 +976,12 @@
                 } else if (isOpen) {
                     // Show ranking interface - drag to reorder
                     let ranking = currentRankings[cat.id];
-                    if (!ranking) {
+                    const candIds = cat.candidates.map(c => c.id);
+                    const isValidRanking = Array.isArray(ranking) && ranking.length === candIds.length &&
+                        candIds.every(id => ranking.includes(id));
+                    if (!isValidRanking) {
                         // Start in the order set in admin (candidate 1, 2, 3...)
-                        ranking = cat.candidates.map(c => c.id);
+                        ranking = candIds;
                         currentRankings[cat.id] = ranking;
                     }
                     html += `<p class="ranking-instructions">Drag <strong>⠿</strong> to reorder</p>`;
@@ -1090,6 +1093,7 @@
         let pointerStartX = 0;
         let pointerStartY = 0;
         let itemsCache = []; // cached items for current drag
+        let originalMids = []; // untransformed vertical centres of itemsCache
         let itemHeight = 0;
         let itemsGap = 10;
 
@@ -1130,6 +1134,12 @@
             // Cache items and measurements
             const list = el.parentElement;
             itemsCache = Array.from(list.querySelectorAll('.candidate[data-id]'));
+            // Original (untransformed) vertical centres. All drop decisions use
+            // these fixed positions so the result is always a clean reorder.
+            originalMids = itemsCache.map(item => {
+                const r = item.getBoundingClientRect();
+                return r.top + r.height / 2;
+            });
             if (itemsCache.length > 0) {
                 const firstRect = itemsCache[0].getBoundingClientRect();
                 itemHeight = firstRect.height;
@@ -1189,12 +1199,12 @@
             const draggableRect = draggableItem.getBoundingClientRect();
             const draggableMidY = draggableRect.top + draggableRect.height / 2;
 
-            // Update toggled state
-            itemsCache.forEach((item) => {
+            // Update toggled state (uses original centres, not live transformed
+            // positions, so the set of shifted items is always contiguous)
+            itemsCache.forEach((item, i) => {
                 if (item === draggableItem) return;
 
-                const itemRect = item.getBoundingClientRect();
-                const itemMidY = itemRect.top + itemRect.height / 2;
+                const itemMidY = originalMids[i];
 
                 if (item.hasAttribute('data-is-above')) {
                     // Item originally above: toggle if draggable is now above it
@@ -1263,30 +1273,16 @@
             const ranking = currentRankings[dragCategory];
             if (!ranking) return;
 
-            const draggedId = draggableItem.dataset.id;
-            const originalIdx = ranking.indexOf(draggedId);
-
-            // Build new order based on toggled states
-            const reorderedItems = new Array(itemsCache.length);
-
-            itemsCache.forEach((item, index) => {
-                if (item === draggableItem) return;
-
-                if (!item.hasAttribute('data-is-toggled')) {
-                    reorderedItems[index] = item;
-                } else {
-                    const newIndex = item.hasAttribute('data-is-above') ? index + 1 : index - 1;
-                    reorderedItems[newIndex] = item;
-                }
-            });
-
-            // Fill the empty slot with draggable item
-            for (let i = 0; i < reorderedItems.length; i++) {
-                if (typeof reorderedItems[i] === 'undefined') {
-                    reorderedItems[i] = draggableItem;
-                    break;
-                }
-            }
+            // Items that end up above the dragged one, then the dragged one,
+            // then the rest. Built by filtering, so every candidate appears
+            // exactly once whatever the pointer did during the drag.
+            const endsAbove = item => item.hasAttribute('data-is-above') !== item.hasAttribute('data-is-toggled');
+            const others = itemsCache.filter(item => item !== draggableItem);
+            const reorderedItems = [
+                ...others.filter(endsAbove),
+                draggableItem,
+                ...others.filter(item => !endsAbove(item))
+            ];
 
             // Update the ranking array and DOM
             const newRanking = reorderedItems.map(item => item.dataset.id);
@@ -1330,7 +1326,11 @@
         async function submitRanking(categoryId) {
             const ranking = currentRankings[categoryId];
             const cat = config.categories.find(c => c.id === categoryId);
-            if (!ranking || !cat || ranking.length !== cat.candidates.length) {
+            if (!ranking || !cat || ranking.length !== cat.candidates.length ||
+                !cat.candidates.every(c => ranking.includes(c.id))) {
+                // Should never happen; recover by redrawing a clean list.
+                delete currentRankings[categoryId];
+                renderCategories();
                 alert('Please arrange all candidates before submitting.');
                 return;
             }
@@ -1443,6 +1443,9 @@
             await refreshStatus();
             await refreshConfig();
             if (Object.keys(submittingCategories).length > 0) return;
+            // Don't redraw the list while a finger/mouse is mid-drag; the drop
+            // would be applied to removed elements and appear lost.
+            if (draggableItem) return;
             renderCategories();
         }, 3000);
 
