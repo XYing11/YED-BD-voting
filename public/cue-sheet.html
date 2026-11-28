@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Best Dressed — Audio Cue Sheet (Derek)</title>
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Righteous&family=Poppins:wght@400;600;700;800&display=swap');
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+        font-family: 'Poppins', sans-serif;
+        background: #120522; color: #fff; min-height: 100vh; padding: 20px;
+    }
+    .layout { max-width: 1000px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 8px; }
+    header h1 {
+        font-family: 'Righteous', cursive; font-size: 1.8rem;
+        background: linear-gradient(135deg, #f7c948, #ff6b35, #ff0080);
+        -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    header p { color: rgba(255,255,255,0.6); font-size: 0.85rem; margin-top: 4px; }
+    .toolbar { text-align:center; margin: 12px 0 20px; }
+    .toolbar button {
+        background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+        color:#fff; border-radius: 8px; padding: 8px 16px; font-size: 0.8rem; font-weight:600; cursor:pointer; margin: 0 4px;
+    }
+    .toolbar button:hover { background: rgba(255,255,255,0.2); }
+    .toolbar .saved { color:#2ed573; font-size:0.75rem; margin-left:8px; }
+
+    .cue {
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(255,255,255,0.1);
+        border-left: 5px solid rgba(255,255,255,0.2);
+        border-radius: 12px; padding: 16px 18px; margin-bottom: 12px;
+    }
+    .cue.stinger { border-left-color: #ff6b35; }
+    .cue.bed { border-left-color: #74b9ff; }
+    .cue-top { display:flex; align-items:center; gap:12px; flex-wrap: wrap; }
+    .cue-num {
+        width: 38px; height: 38px; border-radius: 10px; flex-shrink:0;
+        background: rgba(255,255,255,0.1); display:flex; align-items:center; justify-content:center;
+        font-weight:800; font-size:1.1rem;
+    }
+    .cue.stinger .cue-num { background: linear-gradient(135deg,#ff6b35,#ff0080); }
+    .cue-name { font-weight: 800; font-size: 1.15rem; }
+    .cue-when { font-size: 0.78rem; color: rgba(255,255,255,0.55); }
+    .badge {
+        font-size: 0.6rem; letter-spacing: 1px; text-transform: uppercase;
+        padding: 3px 8px; border-radius: 20px; font-weight: 700; margin-left: auto;
+    }
+    .badge.loop { background: rgba(41,128,185,0.3); color:#74b9ff; }
+    .badge.oneshot { background: rgba(255,107,53,0.25); color:#ffb08a; }
+
+    .song-line { margin-top: 10px; font-size: 1.05rem; font-weight: 700; color:#fff; }
+    .grid { display:grid; grid-template-columns: 1fr auto auto auto; gap: 10px; margin-top: 10px; align-items:center; }
+    @media (max-width: 720px){ .grid { grid-template-columns: 1fr; } }
+
+    .fld label { display:block; font-size:0.62rem; letter-spacing:1px; text-transform:uppercase; color:rgba(255,255,255,0.4); margin-bottom:3px; }
+    .fld input {
+        width: 100%; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18);
+        color:#fff; border-radius: 7px; padding: 7px 10px; font-size: 0.85rem;
+    }
+    .fld.time input { width: 90px; font-family: monospace; text-align:center; }
+    .open-yt {
+        background: linear-gradient(135deg,#ff0000,#cc0000); color:#fff; text-decoration:none;
+        font-weight:700; font-size:0.85rem; border-radius:8px; padding:9px 14px; white-space:nowrap;
+        display:inline-flex; align-items:center; gap:6px; align-self:end;
+    }
+    .open-yt:hover { filter: brightness(1.1); }
+    .open-yt.disabled { opacity:0.4; pointer-events:none; }
+    .note { margin-top: 10px; font-size: 0.78rem; color: rgba(255,255,255,0.5); }
+    .note b { color: rgba(255,255,255,0.75); }
+    .backup { color: #f7c948; }
+
+    .cutline { font-family: monospace; color:#2ed573; font-weight:700; font-size:0.85rem; margin-top:6px; }
+
+    .tip { text-align:center; margin-top: 16px; color: rgba(255,255,255,0.4); font-size: 0.78rem; line-height:1.6; }
+    kbd { background: rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.2); border-radius:5px; padding:1px 6px; font-family:monospace; font-size:0.78rem; }
+</style>
+</head>
+<body>
+<div class="layout">
+    <header>
+        <h1>🎧 Best Dressed — Audio Cue Sheet</h1>
+        <p>Operator: Derek · play each song from YouTube · read top-to-bottom on the night</p>
+    </header>
+    <div class="toolbar">
+        <button id="saveBtn">💾 Save my links & times</button>
+        <button id="clearBtn">↺ Reset to defaults</button>
+        <span class="saved" id="savedMsg"></span>
+    </div>
+
+    <div id="cueList"></div>
+
+    <p class="tip">
+        Paste each song's <b>YouTube link</b> and set the <b>Start</b> / <b>End</b> time (m:ss). Click <b>▶ Open in YouTube</b> — it opens the video already jumped to your Start time.<br>
+        Your links &amp; times are saved on this laptop. <kbd>Start</kbd> is baked into the link (?t=); watch the clock and stop at <kbd>End</kbd>.
+    </p>
+</div>
+
+<script>
+    // Cue list in running order. start/end are strings "m:ss" (editable placeholders).
+    const CUES = [
+        { key:'1', name:'Intro bed',      when:'8:01 · under MC welcome',          type:'bed',     song:'(intro / walk-in music)',                        start:'0:12', end:'1:40', note:'Upbeat. Start on the beat, skip slow intro. Fade under MC.' },
+        { key:'2', name:'Preview bed',    when:'8:02:30 · photo gallery',          type:'bed',     song:'(light groove under photos)',                    start:'0:20', end:'1:20', note:'Mid-energy, plays under the 10 finalist photos.' },
+        { key:'3', name:'Pair 1 · 70s',   when:'8:03:30 · Pair 1 catwalk (~50s)',  type:'bed',     song:'“Stayin’ Alive” — Bee Gees',                     start:'0:00', end:'0:50', note:'Start ON the disco hook.', backup:'“Le Freak” (Chic) / “Dancing Queen” (ABBA)' },
+        { key:'4', name:'Pair 2 · 80s',   when:'8:04:20 · Pair 2 catwalk (~50s)',  type:'bed',     song:'“Billie Jean” — Michael Jackson',                start:'0:00', end:'0:50', note:'Start ON the groove.', backup:'“Girls Just Want to Have Fun” / “Uptown Girl”' },
+        { key:'5', name:'Pair 3 · 90s',   when:'8:05:10 · Pair 3 catwalk (~50s)',  type:'bed',     song:'“Wannabe” — Spice Girls',                        start:'0:00', end:'0:50', note:'Start ON the hook.', backup:'“Rhythm Is a Dancer” / “Everybody Dance Now”' },
+        { key:'6', name:'Pair 4 · 80s',   when:'8:06:00 · Pair 4 catwalk (~50s)',  type:'bed',     song:'“Take On Me” — a-ha',                            start:'0:00', end:'0:50', note:'Start ON the synth riff.', backup:'“Sweet Dreams” (Eurythmics) / “Footloose”' },
+        { key:'7', name:'Pair 5 · 70s',   when:'8:06:50 · Pair 5 catwalk (~50s)',  type:'bed',     song:'“September” — Earth, Wind & Fire',               start:'0:00', end:'0:50', note:'BIG finish — lead into recall.', backup:'“Le Freak” / “I Will Survive”' },
+        { key:'8', name:'Drumroll',       when:'8:10:10 & 8:13:40 · votes closing', type:'oneshot', song:'(drumroll SFX)',                                 start:'0:00', end:'0:06', note:'On “the votes are in…”. KEEP the final crash. Used for BOTH reveals.' },
+        { key:'9', name:'Winner Fanfare', when:'8:10:30 & 8:14:00 · reveal',        type:'oneshot', song:'(fanfare / celebration sting)',                  start:'0:00', end:'0:11', note:'The moment the champion photo shows. Hit it as XY taps END. Used for BOTH reveals.' },
+        { key:'0', name:'Outro bed',      when:'8:16 · enjoy your meal',            type:'bed',     song:'(warm outro music)',                             start:'0:15', end:'1:30', note:'Lower energy, hand off to the Break.' },
+    ];
+
+    const LS_KEY = 'bestdressed_cuesheet_v1';
+    function loadSaved(){ try { return JSON.parse(localStorage.getItem(LS_KEY) || '{}'); } catch(e){ return {}; } }
+    let SAVED = loadSaved();
+
+    // Parse "m:ss" or "s" -> total seconds (for YouTube ?t=)
+    function toSeconds(str){
+        if(!str) return 0;
+        str = String(str).trim();
+        if(str.indexOf(':') >= 0){
+            const parts = str.split(':').map(x=>parseInt(x,10)||0);
+            if(parts.length === 3) return parts[0]*3600 + parts[1]*60 + parts[2];
+            return parts[0]*60 + parts[1];
+        }
+        return parseInt(str,10) || 0;
+    }
+
+    // Build a YouTube link with start time baked in.
+    function ytWithStart(url, startStr){
+        url = (url||'').trim();
+        if(!url) return '';
+        const secs = toSeconds(startStr);
+        try {
+            const u = new URL(url);
+            // strip any existing t/start param, then add ours
+            u.searchParams.delete('t');
+            u.searchParams.delete('start');
+            if(secs > 0) u.searchParams.set('t', secs + 's');
+            return u.toString();
+        } catch(e){
+            // not a full URL; just append
+            if(secs > 0) return url + (url.indexOf('?')>=0?'&':'?') + 't=' + secs + 's';
+            return url;
+        }
+    }
+
+    const listEl = document.getElementById('cueList');
+    CUES.forEach((cue, i) => {
+        const s = SAVED[cue.key] || {};
+        const linkVal  = s.link  != null ? s.link  : '';
+        const startVal = s.start != null ? s.start : cue.start;
+        const endVal   = s.end   != null ? s.end   : cue.end;
+
+        const el = document.createElement('div');
+        el.className = 'cue ' + (cue.type === 'oneshot' ? 'stinger' : 'bed');
+        el.innerHTML = `
+            <div class="cue-top">
+                <div class="cue-num">${cue.key}</div>
+                <div>
+                    <div class="cue-name">${cue.name}</div>
+                    <div class="cue-when">${cue.when}</div>
+                </div>
+                <span class="badge ${cue.type==='bed'?'loop':'oneshot'}">${cue.type==='bed'?'BED / LOOP':'ONE-SHOT'}</span>
+            </div>
+            <div class="song-line">🎵 ${cue.song}</div>
+            <div class="cutline" id="cut-${i}"></div>
+            <div class="grid">
+                <div class="fld">
+                    <label>YouTube link</label>
+                    <input type="text" id="link-${i}" placeholder="paste YouTube URL…" value="${linkVal.replace(/"/g,'&quot;')}">
+                </div>
+                <div class="fld time">
+                    <label>Start (m:ss)</label>
+                    <input type="text" id="start-${i}" value="${startVal}">
+                </div>
+                <div class="fld time">
+                    <label>End (m:ss)</label>
+                    <input type="text" id="end-${i}" value="${endVal}">
+                </div>
+                <a class="open-yt" id="open-${i}" target="_blank" rel="noopener">▶ Open in YouTube</a>
+            </div>
+            ${cue.note ? `<div class="note"><b>Note:</b> ${cue.note}</div>` : ''}
+            ${cue.backup ? `<div class="note backup">Backup: ${cue.backup}</div>` : ''}
+        `;
+        listEl.appendChild(el);
+
+        const linkEl = document.getElementById('link-'+i);
+        const startEl = document.getElementById('start-'+i);
+        const endEl = document.getElementById('end-'+i);
+        const openEl = document.getElementById('open-'+i);
+        const cutEl = document.getElementById('cut-'+i);
+
+        function refresh(){
+            const built = ytWithStart(linkEl.value, startEl.value);
+            if(built){ openEl.href = built; openEl.classList.remove('disabled'); }
+            else { openEl.href = '#'; openEl.classList.add('disabled'); }
+            cutEl.textContent = 'PLAY  ' + (startEl.value||'0:00') + '  →  ' + (endEl.value||'end');
+        }
+        [linkEl, startEl, endEl].forEach(inp => inp.addEventListener('input', refresh));
+        refresh();
+    });
+
+    function collect(){
+        const data = {};
+        CUES.forEach((cue,i) => {
+            data[cue.key] = {
+                link: document.getElementById('link-'+i).value.trim(),
+                start: document.getElementById('start-'+i).value.trim(),
+                end: document.getElementById('end-'+i).value.trim(),
+            };
+        });
+        return data;
+    }
+    function flash(msg){ const m=document.getElementById('savedMsg'); m.textContent=msg; setTimeout(()=>m.textContent='',2000); }
+
+    document.getElementById('saveBtn').addEventListener('click', () => {
+        try { localStorage.setItem(LS_KEY, JSON.stringify(collect())); flash('✓ saved on this laptop'); }
+        catch(e){ flash('could not save'); }
+    });
+    document.getElementById('clearBtn').addEventListener('click', () => {
+        if(!confirm('Reset all links & times back to defaults?')) return;
+        localStorage.removeItem(LS_KEY);
+        location.reload();
+    });
+
+    // Auto-save on any change too (so a refresh never loses work).
+    listEl.addEventListener('input', () => {
+        try { localStorage.setItem(LS_KEY, JSON.stringify(collect())); } catch(e){}
+    });
+</script>
+</body>
+</html>

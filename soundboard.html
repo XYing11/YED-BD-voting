@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Best Dressed — Audio Cue Board (Derek)</title>
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Righteous&family=Poppins:wght@400;600;700;800&display=swap');
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+        font-family: 'Poppins', sans-serif;
+        background: #120522;
+        color: #fff;
+        min-height: 100vh;
+        padding: 20px;
+    }
+    header {
+        text-align: center;
+        margin-bottom: 16px;
+    }
+    header h1 {
+        font-family: 'Righteous', cursive;
+        font-size: 1.8rem;
+        background: linear-gradient(135deg, #f7c948, #ff6b35, #ff0080);
+        -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    header p { color: rgba(255,255,255,0.6); font-size: 0.85rem; margin-top: 4px; }
+
+    .layout { max-width: 1100px; margin: 0 auto; }
+
+    /* Now playing / next bar */
+    .status-bar {
+        display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap;
+    }
+    .status-box {
+        flex: 1; min-width: 240px;
+        background: rgba(255,255,255,0.06);
+        border: 1px solid rgba(255,255,255,0.12);
+        border-radius: 12px; padding: 14px 18px;
+    }
+    .status-box .lbl { font-size: 0.7rem; letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,0.5); }
+    .status-box .val { font-size: 1.3rem; font-weight: 800; margin-top: 4px; }
+    #nowPlaying .val { color: #2ed573; }
+    #nextCue .val { color: #f7c948; }
+
+    /* Controls */
+    .controls { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+    .go-btn {
+        flex: 2; min-width: 200px;
+        background: linear-gradient(135deg, #28a745, #2ed573);
+        border: none; color: #fff; font-weight: 800; font-size: 1.3rem;
+        border-radius: 14px; padding: 20px; cursor: pointer;
+        box-shadow: 0 6px 20px rgba(46,213,115,0.4);
+        transition: transform 0.1s;
+    }
+    .go-btn:active { transform: scale(0.97); }
+    .stop-btn {
+        flex: 1; min-width: 140px;
+        background: linear-gradient(135deg, #c0392b, #e74c3c);
+        border: none; color: #fff; font-weight: 800; font-size: 1.1rem;
+        border-radius: 14px; padding: 20px; cursor: pointer;
+    }
+    .stop-btn:active { transform: scale(0.97); }
+
+    /* Cue list */
+    /* Pair plan table */
+    .pairplan {
+        background: rgba(255,255,255,0.04);
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 12px; padding: 14px 16px; margin-bottom: 20px;
+    }
+    .pairplan-title { font-size: 0.8rem; color: #f7c948; font-weight: 700; margin-bottom: 10px; }
+    .pairtable { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    .pairtable th {
+        text-align: left; padding: 6px 10px; color: rgba(255,255,255,0.5);
+        font-size: 0.7rem; letter-spacing: 1px; text-transform: uppercase; border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+    .pairtable td { padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,0.06); vertical-align: top; }
+    .pairtable .p-pair { font-weight: 800; white-space: nowrap; }
+    .pairtable .p-era { color: #74b9ff; font-weight: 700; }
+    .pairtable .p-song { font-weight: 700; }
+    .pairtable .p-cut { font-family: monospace; color: #2ed573; white-space: nowrap; }
+    .pairtable .p-backup { color: rgba(255,255,255,0.5); font-size: 0.78rem; }
+    .pairtable .cuekey {
+        display: inline-block; margin-left: 6px; font-size: 0.68rem; font-weight: 700;
+        background: rgba(46,213,115,0.2); color: #2ed573; border-radius: 5px; padding: 1px 7px; white-space: nowrap;
+    }
+
+    .cues { display: grid; gap: 10px; }
+    .cue {
+        display: grid; grid-template-columns: 54px 1fr auto auto auto;
+        align-items: center; gap: 14px;
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(255,255,255,0.1);
+        border-left: 5px solid rgba(255,255,255,0.15);
+        border-radius: 12px; padding: 14px 16px;
+        cursor: pointer; transition: all 0.15s;
+    }
+    .load-btn {
+        background: rgba(255,255,255,0.1);
+        border: 1px solid rgba(255,255,255,0.2);
+        color: #fff; font-size: 0.8rem; font-weight: 600;
+        border-radius: 8px; padding: 8px 12px; cursor: pointer;
+        white-space: nowrap;
+    }
+    .load-btn:hover { background: rgba(255,255,255,0.2); }
+    .cue:hover { background: rgba(255,255,255,0.1); }
+    .cue.is-next { border-left-color: #f7c948; box-shadow: 0 0 0 2px rgba(247,201,72,0.35); }
+    .cue.is-playing { border-left-color: #2ed573; background: rgba(46,213,115,0.12); }
+    .cue .num {
+        width: 40px; height: 40px; border-radius: 10px;
+        background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center;
+        font-weight: 800; font-size: 1.1rem;
+    }
+    .cue.stinger .num { background: linear-gradient(135deg,#ff6b35,#ff0080); }
+    .cue .info .name { font-weight: 700; font-size: 1.05rem; }
+    .cue .info .desc { font-size: 0.78rem; color: rgba(255,255,255,0.55); margin-top: 2px; }
+    .cue .info .trim { font-size: 0.72rem; color: rgba(255,255,255,0.45); margin-top: 5px; }
+    .cue .info .trim input {
+        width: 52px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18);
+        color: #fff; border-radius: 5px; padding: 2px 5px; font-size: 0.72rem; font-family: monospace;
+    }
+    .cue .info .linkrow { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 0.75rem; }
+    .cue .info .link-input {
+        flex: 1; min-width: 120px; max-width: 360px;
+        background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18);
+        color: #fff; border-radius: 5px; padding: 3px 8px; font-size: 0.72rem;
+    }
+    .mini-btn {
+        background: rgba(116,185,255,0.18); border: 1px solid rgba(116,185,255,0.4);
+        color: #cfe6ff; border-radius: 5px; padding: 3px 9px; font-size: 0.72rem; font-weight: 600;
+        cursor: pointer; text-decoration: none; white-space: nowrap; display: inline-block;
+    }
+    .mini-btn:hover { background: rgba(116,185,255,0.3); }
+    .cue .badge {
+        font-size: 0.65rem; letter-spacing: 1px; text-transform: uppercase;
+        padding: 3px 8px; border-radius: 20px; font-weight: 700;
+    }
+    .badge.loop { background: rgba(41,128,185,0.3); color: #74b9ff; }
+    .badge.oneshot { background: rgba(255,107,53,0.25); color: #ffb08a; }
+    .cue .state { font-size: 0.8rem; color: rgba(255,255,255,0.4); min-width: 60px; text-align: right; }
+    .cue.is-playing .state { color: #2ed573; font-weight: 700; }
+    .cue.missing { opacity: 0.5; }
+    .cue.missing .state { color: #e74c3c; }
+    .state-wrap { min-width: 92px; text-align: right; }
+    .cue .time {
+        font-family: monospace; font-size: 0.75rem; color: rgba(255,255,255,0.45);
+        margin-top: 3px; white-space: nowrap;
+    }
+    .cue.is-playing .time { color: #f7c948; font-weight: 700; }
+    .prog {
+        height: 5px; background: rgba(255,255,255,0.12); border-radius: 3px;
+        margin-top: 5px; overflow: hidden; width: 92px;
+    }
+    .prog-fill {
+        height: 100%; width: 0%; background: linear-gradient(90deg,#2ed573,#f7c948);
+        transition: width 0.2s linear;
+    }
+
+    .hint { text-align: center; margin-top: 18px; color: rgba(255,255,255,0.4); font-size: 0.8rem; line-height: 1.6; }
+    kbd {
+        background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2);
+        border-radius: 5px; padding: 1px 7px; font-family: monospace; font-size: 0.8rem;
+    }
+    .vol-inline { display:flex; align-items:center; gap:8px; font-size:0.8rem; color:rgba(255,255,255,0.7); padding:0 6px; }
+    .vol-inline input { width: 130px; }
+    .vol-inline #volVal { width: 36px; }
+</style>
+</head>
+<body>
+<div class="layout">
+    <header>
+        <h1>🎧 Best Dressed — Audio Cue Board</h1>
+        <p>Operator: Derek · <kbd>1</kbd>–<kbd>9</kbd>,<kbd>0</kbd> = fire a cue (main control) · <kbd>Space</kbd> = fade current bed · <kbd>Esc</kbd> = STOP ALL</p>
+    </header>
+
+    <div class="status-bar">
+        <div class="status-box" id="nowPlaying"><div class="lbl">Now Playing (bed)</div><div class="val">—</div></div>
+        <div class="status-box" id="lastStinger"><div class="lbl">Last stinger</div><div class="val">—</div></div>
+    </div>
+
+    <div class="controls">
+        <button class="go-btn" id="fadeBtn">🔉 Fade out current bed (Space)</button>
+        <button class="stop-btn" id="stopBtn">■ STOP ALL (Esc)</button>
+        <div class="vol-inline">
+            <span>Vol</span>
+            <input type="range" id="masterVol" min="0" max="100" value="85">
+            <span id="volVal">85%</span>
+        </div>
+    </div>
+
+    <!-- Catwalk pair plan (reference for Derek) -->
+    <div class="pairplan">
+        <div class="pairplan-title">🎭 Catwalk Pair Plan (8:03:30–8:07:40) — M enters LEFT, F enters RIGHT · 30s pose HARD CAP · bed DUCKS during songs</div>
+        <table class="pairtable">
+            <thead>
+                <tr><th>Pair</th><th>Time</th><th>Era</th><th>Song (cue)</th><th>Cut</th><th>Backup</th></tr>
+            </thead>
+            <tbody id="pairBody"></tbody>
+        </table>
+    </div>
+
+    <div class="cues" id="cueList"></div>
+
+    <p class="hint">
+        <b>How to run it:</b> press a cue's <b>number key</b> (or click it) to fire that cue — this is your main control.
+        <kbd>Space</kbd> gently fades out the current background bed (e.g. going into a reveal). <kbd>Esc</kbd> stops everything.<br>
+        Beds loop &amp; fade; stingers (drumroll/fanfare) play once over the music.
+        <b>Add audio per cue:</b> ① <b>📁 Load</b> a local MP3, or ② paste a <b>🔗 link</b> (direct .mp3 URL) and click <b>▶ Use</b>.
+        Links &amp; trim points are <b>remembered</b> on this laptop; loaded local files must be re-picked after a reload.
+    </p>
+</div>
+
+<script>
+    // ---- Cue definitions (order = running order) ----
+    // type: 'bed' = looping background that fades; 'oneshot' = plays once (stinger)
+    // start/end = recommended trim points in seconds (0/null = from file start / to end).
+    // These are the RECOMMENDED cuts; adjust live in the in/out boxes if needed.
+    const CUES = [
+        { key: '1', name: 'Intro bed',      desc: 'Under MC welcome (8:01) · start on the beat, skip slow intro', file: 'audio/1-intro.mp3',       type: 'bed',     start: 12, end: 100 },
+        { key: '2', name: 'Preview bed',    desc: 'Under photo gallery (8:02:30) · mid-energy groove',            file: 'audio/2-preview.mp3',     type: 'bed',     start: 20, end: 80 },
+        { key: '3', name: 'Pair 1 · 70s',   desc: '“Stayin’ Alive” — Bee Gees · start ON the disco hook',         file: 'audio/pair1.mp3',         type: 'bed',     start: 0,  end: 50 },
+        { key: '4', name: 'Pair 2 · 80s',   desc: '“Billie Jean” — Michael Jackson · start ON the groove',        file: 'audio/pair2.mp3',         type: 'bed',     start: 0,  end: 50 },
+        { key: '5', name: 'Pair 3 · 90s',   desc: '“Wannabe” — Spice Girls · start ON the hook',                  file: 'audio/pair3.mp3',         type: 'bed',     start: 0,  end: 50 },
+        { key: '6', name: 'Pair 4 · 80s',   desc: '“Take On Me” — a-ha · start ON the synth riff',                file: 'audio/pair4.mp3',         type: 'bed',     start: 0,  end: 50 },
+        { key: '7', name: 'Pair 5 · 70s',   desc: '“September” — Earth, Wind & Fire · BIG finish',                file: 'audio/pair5.mp3',         type: 'bed',     start: 0,  end: 50 },
+        { key: '8', name: 'Drumroll',       desc: 'On "the votes are in…" · KEEP the final crash',                file: 'audio/drumroll.mp3',      type: 'oneshot', start: 0,  end: null },
+        { key: '9', name: 'Winner Fanfare', desc: 'The moment the champion shows · ~10s',                         file: 'audio/fanfare.mp3',       type: 'oneshot', start: 0,  end: 11 },
+        { key: '0', name: 'Outro bed',      desc: 'Under "enjoy your meal" (8:16) · warm/mellow',                 file: 'audio/outro.mp3',         type: 'bed',     start: 15, end: 90 },
+    ];
+    const FADE_MS = 1500;
+
+    // ---- Catwalk pair plan (reference table) ----
+    const PAIRS = [
+        { pair: 'Pair 1', time: '8:03:30–8:04:20', era: '70s', song: '“Stayin’ Alive” — Bee Gees', cut: '0:00 – 0:50', backup: '“Le Freak” (Chic) / “Dancing Queen” (ABBA)', cueKey: '3' },
+        { pair: 'Pair 2', time: '8:04:20–8:05:10', era: '80s', song: '“Billie Jean” — Michael Jackson', cut: '0:00 – 0:50', backup: '“Girls Just Want to Have Fun” / “Uptown Girl”', cueKey: '4' },
+        { pair: 'Pair 3', time: '8:05:10–8:06:00', era: '90s', song: '“Wannabe” — Spice Girls', cut: '0:00 – 0:50', backup: '“Rhythm Is a Dancer” / “Everybody Dance Now”', cueKey: '5' },
+        { pair: 'Pair 4', time: '8:06:00–8:06:50', era: '80s', song: '“Take On Me” — a-ha', cut: '0:00 – 0:50', backup: '“Sweet Dreams” (Eurythmics) / “Footloose”', cueKey: '6' },
+        { pair: 'Pair 5', time: '8:06:50–8:07:40', era: '70s', song: '“September” — Earth, Wind & Fire (big finish)', cut: '0:00 – 0:50', backup: '“Le Freak” / “I Will Survive”', cueKey: '7' },
+    ];
+    (function renderPairs(){
+        const body = document.getElementById('pairBody');
+        PAIRS.forEach(p => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `<td class="p-pair">${p.pair}</td><td>${p.time}</td><td class="p-era">${p.era}</td>`
+                + `<td class="p-song">${p.song} <span class="cuekey">▶ key ${p.cueKey}</span></td>`
+                + `<td class="p-cut">${p.cut}</td><td class="p-backup">${p.backup}</td>`;
+            body.appendChild(tr);
+        });
+    })();
+
+    let currentBedIndex = null;      // which bed is currently playing
+    const players = {};              // key -> { audio, cue }
+    let masterVol = 0.85;
+
+    const cueListEl = document.getElementById('cueList');
+    const nowEl = document.querySelector('#nowPlaying .val');
+    const lastStingerEl = document.querySelector('#lastStinger .val');
+
+    // ---- Persistence (links + trim points survive a page reload) ----
+    const LS_KEY = 'bestdressed_soundboard_v1';
+    function loadSaved() {
+        try { return JSON.parse(localStorage.getItem(LS_KEY) || '{}'); } catch (e) { return {}; }
+    }
+    function saveState() {
+        const data = {};
+        CUES.forEach((c, i) => {
+            const link = document.getElementById('link-' + i);
+            const inEl = document.getElementById('in-' + i);
+            const outEl = document.getElementById('out-' + i);
+            data[c.key] = {
+                link: link ? link.value.trim() : '',
+                in: inEl ? inEl.value : '',
+                out: outEl ? outEl.value : ''
+            };
+        });
+        try { localStorage.setItem(LS_KEY, JSON.stringify(data)); } catch (e) {}
+    }
+    const SAVED = loadSaved();
+
+    // Build UI
+    CUES.forEach((cue, i) => {
+        const saved = SAVED[cue.key] || {};
+        const inVal = (saved.in !== undefined && saved.in !== '') ? saved.in : (cue.start != null ? cue.start : 0);
+        const outVal = (saved.out !== undefined) ? saved.out : (cue.end != null ? cue.end : '');
+        const linkVal = saved.link || cue.link || '';
+        const el = document.createElement('div');
+        el.className = 'cue' + (cue.type === 'oneshot' ? ' stinger' : '');
+        el.id = 'cue-' + i;
+        el.innerHTML = `
+            <div class="num">${cue.key}</div>
+            <div class="info">
+                <div class="name">${cue.name}</div>
+                <div class="desc">${cue.desc}</div>
+                <div class="trim">
+                    in <input type="number" min="0" step="0.5" id="in-${i}" value="${inVal}"> s
+                    · out <input type="number" min="0" step="0.5" id="out-${i}" value="${outVal}" placeholder="end"> s
+                </div>
+                <div class="linkrow">
+                    🔗 <input type="text" class="link-input" id="link-${i}" placeholder="paste audio link (mp3 URL) or reference…" value="${linkVal}">
+                    <button class="mini-btn use-btn" id="use-${i}" title="Load this link for in-app playback">▶ Use</button>
+                    <a class="mini-btn open-btn" id="open-${i}" target="_blank" rel="noopener" title="Open link in a new tab">↗ Open</a>
+                </div>
+            </div>
+            <div class="badge ${cue.type === 'bed' ? 'loop' : 'oneshot'}">${cue.type === 'bed' ? 'LOOP' : 'ONE-SHOT'}</div>
+            <button class="load-btn" id="load-${i}" title="Pick an MP3 for this cue">📁 Load</button>
+            <div class="state-wrap">
+                <div class="state" id="state-${i}">no file</div>
+                <div class="time" id="time-${i}">0:00 / 0:00</div>
+                <div class="prog"><div class="prog-fill" id="prog-${i}"></div></div>
+            </div>
+        `;
+        el.addEventListener('click', (ev) => {
+            if (ev.target.closest('.load-btn')) return; // don't fire when clicking Load
+            if (ev.target.closest('.trim')) return;     // don't fire when editing in/out
+            if (ev.target.closest('.linkrow')) return;  // don't fire when using the link row
+            fireCue(i);
+        });
+        cueListEl.appendChild(el);
+
+        // Link row: "Use" loads the URL for in-app playback; "Open" opens in a new tab.
+        const linkInput = document.getElementById('link-' + i);
+        const openLink = document.getElementById('open-' + i);
+        function syncOpenHref(){ openLink.href = linkInput.value.trim() || '#'; }
+        linkInput.addEventListener('input', () => { syncOpenHref(); saveState(); });
+        syncOpenHref();
+
+        // Persist trim edits too.
+        document.getElementById('in-' + i).addEventListener('change', saveState);
+        document.getElementById('out-' + i).addEventListener('change', saveState);
+
+        function useLink() {
+            const url = linkInput.value.trim();
+            if (!url) { setState(i, 'no link'); return; }
+            const p = players[i];
+            p.audio.src = url;
+            p.audio.crossOrigin = 'anonymous';
+            p.audio.load();
+            el.classList.remove('missing');
+            setState(i, 'link loaded ✓');
+            el.querySelector('.desc').innerHTML = cue.desc + ' · <span style="opacity:0.7;color:#74b9ff">via link</span>';
+        }
+        document.getElementById('use-' + i).addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            useLink();
+            saveState();
+        });
+
+        // Hidden file input for this cue
+        const fileInput = document.createElement('input');
+        fileInput.type = 'file';
+        fileInput.accept = 'audio/*';
+        fileInput.style.display = 'none';
+        document.body.appendChild(fileInput);
+
+        document.getElementById('load-' + i).addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            fileInput.click();
+        });
+        fileInput.addEventListener('change', () => {
+            const f = fileInput.files[0];
+            if (!f) return;
+            const url = URL.createObjectURL(f);
+            const p = players[i];
+            p.audio.src = url;
+            p.audio.load();
+            el.classList.remove('missing');
+            setState(i, 'ready ✓');
+            el.querySelector('.desc').innerHTML = cue.desc + ' · <span style="opacity:0.7;color:#2ed573">' + f.name + '</span>';
+        });
+
+        // Audio source priority: a saved link (persisted) > the audio/ folder file.
+        const audio = new Audio();
+        audio.preload = 'auto';
+        if (linkVal) {
+            audio.src = linkVal;
+            audio.crossOrigin = 'anonymous';
+        } else {
+            audio.src = cue.file;
+        }
+        audio.addEventListener('error', () => {
+            if (audio.src.indexOf('blob:') === -1 && !linkVal) {
+                el.classList.add('missing');
+                setState(i, 'no file — Load or paste link');
+            }
+        });
+        audio.addEventListener('canplaythrough', () => {
+            el.classList.remove('missing');
+            setState(i, linkVal ? 'link ready ✓' : 'ready ✓');
+        }, { once: true });
+        audio.addEventListener('ended', () => {
+            // Natural end of a one-shot (no custom out-point).
+            if (cue.type === 'oneshot') { setState(i, 'ready ✓'); el.classList.remove('is-playing'); }
+        });
+        // Live time + progress display (respects the in/out trim window).
+        audio.addEventListener('timeupdate', () => {
+            const inV = parseFloat(document.getElementById('in-' + i).value) || 0;
+            const outRaw = document.getElementById('out-' + i).value;
+            const outV = outRaw === '' ? null : (parseFloat(outRaw) || null);
+            const windowEnd = (outV != null) ? outV : (isFinite(audio.duration) ? audio.duration : 0);
+            const elapsed = Math.max(0, audio.currentTime - inV);
+            const total = Math.max(0, windowEnd - inV);
+            const timeEl = document.getElementById('time-' + i);
+            const progEl = document.getElementById('prog-' + i);
+            if (timeEl) timeEl.textContent = fmt(elapsed) + ' / ' + fmt(total);
+            if (progEl) progEl.style.width = (total > 0 ? Math.min(100, (elapsed / total) * 100) : 0) + '%';
+        });
+        // Show the clip length once known.
+        audio.addEventListener('loadedmetadata', () => {
+            const inV = parseFloat(document.getElementById('in-' + i).value) || 0;
+            const outRaw = document.getElementById('out-' + i).value;
+            const outV = outRaw === '' ? null : (parseFloat(outRaw) || null);
+            const windowEnd = (outV != null) ? outV : (isFinite(audio.duration) ? audio.duration : 0);
+            const timeEl = document.getElementById('time-' + i);
+            if (timeEl) timeEl.textContent = '0:00 / ' + fmt(Math.max(0, windowEnd - inV));
+        });
+        players[i] = { audio, cue };
+        if (linkVal) {
+            el.querySelector('.desc').innerHTML = cue.desc + ' · <span style="opacity:0.7;color:#74b9ff">via saved link</span>';
+        }
+    });
+
+    function setState(i, txt) { document.getElementById('state-' + i).textContent = txt; }
+
+    function fmt(sec) {
+        sec = Math.max(0, Math.floor(sec || 0));
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return m + ':' + (s < 10 ? '0' : '') + s;
+    }
+
+    function fadeVolume(audio, from, to, ms, done) {
+        const steps = 15, stepT = ms / steps;
+        let s = 0;
+        if (audio._fadeIv) clearInterval(audio._fadeIv);
+        audio.volume = Math.max(0, Math.min(from, 1));
+        audio._fadeIv = setInterval(() => {
+            s++;
+            const v = from + (to - from) * (s / steps);
+            audio.volume = Math.max(0, Math.min(v, 1));
+            if (s >= steps) { clearInterval(audio._fadeIv); audio._fadeIv = null; if (done) done(); }
+        }, stepT);
+    }
+
+    function fadeOut(i) {
+        const p = players[i];
+        const el = document.getElementById('cue-' + i);
+        fadeVolume(p.audio, p.audio.volume, 0, FADE_MS, () => {
+            p.audio.pause(); p.audio.currentTime = 0; p.audio.volume = masterVol;
+            if (el) el.classList.remove('is-playing');
+            setState(i, 'ready ✓');
+            resetProgress(i);
+            if (currentBedIndex === i) { currentBedIndex = null; nowEl.textContent = '—'; }
+        });
+    }
+
+    function resetProgress(i) {
+        const progEl = document.getElementById('prog-' + i);
+        if (progEl) progEl.style.width = '0%';
+    }
+
+    function stopAllBeds(except) {
+        CUES.forEach((c, i) => {
+            if (i === except) return;
+            const p = players[i];
+            if (c.type === 'bed' && !p.audio.paused) fadeOut(i);
+        });
+    }
+
+    function fireCue(i) {
+        const p = players[i];
+        if (!p) return;
+        const el = document.getElementById('cue-' + i);
+
+        const inV = parseFloat(document.getElementById('in-' + i).value) || 0;
+        const outRaw = document.getElementById('out-' + i).value;
+        const outV = outRaw === '' ? null : (parseFloat(outRaw) || null);
+
+        // Manage looping/stop ourselves so a custom out-point is honoured. Native
+        // loop is used only for beds with NO custom out-point.
+        p.audio.loop = (p.cue.type === 'bed' && outV == null);
+        p._looping = false; // re-entry guard for the timeupdate loop
+        if (p._trimHandler) p.audio.removeEventListener('timeupdate', p._trimHandler);
+        p._trimHandler = () => {
+            if (outV == null) return;
+            if (p.audio.currentTime >= outV && !p._looping) {
+                if (p.cue.type === 'bed') {
+                    p._looping = true;                    // guard against re-trigger during seek
+                    p.audio.currentTime = inV;
+                    setTimeout(() => { p._looping = false; }, 120);
+                } else {
+                    p.audio.pause(); p.audio.currentTime = inV;
+                    el.classList.remove('is-playing'); setState(i, 'ready ✓');
+                }
+            }
+        };
+        p.audio.addEventListener('timeupdate', p._trimHandler);
+
+        if (p.cue.type === 'bed') {
+            stopAllBeds(i);
+            p.audio.currentTime = inV;
+            p.audio.play().then(() => {
+                fadeVolume(p.audio, 0, masterVol, 700); // gentle fade-in
+            }).catch(()=>{});
+            el.classList.add('is-playing');
+            setState(i, 'playing ►');
+            currentBedIndex = i;
+            nowEl.textContent = p.cue.name;
+        } else {
+            // one-shot: plays over the bed at full master volume, no fade
+            p.audio.currentTime = inV;
+            p.audio.volume = masterVol;
+            p.audio.play().catch(()=>{});
+            el.classList.add('is-playing');
+            setState(i, 'playing ►');
+            lastStingerEl.textContent = p.cue.name;
+        }
+    }
+
+    // Space = gently fade out the current background bed (e.g. going into a reveal).
+    function fadeCurrentBed() {
+        if (currentBedIndex != null && !players[currentBedIndex].audio.paused) {
+            fadeOut(currentBedIndex);
+        }
+    }
+
+    function stopAll() {
+        CUES.forEach((c, i) => {
+            const p = players[i];
+            if (!p.audio.paused) {
+                if (c.type === 'bed') fadeOut(i);
+                else { p.audio.pause(); p.audio.currentTime = 0; document.getElementById('cue-' + i).classList.remove('is-playing'); setState(i, 'ready ✓'); resetProgress(i); }
+            }
+        });
+        currentBedIndex = null;
+        nowEl.textContent = '—';
+    }
+
+    // Controls
+    document.getElementById('fadeBtn').addEventListener('click', fadeCurrentBed);
+    document.getElementById('stopBtn').addEventListener('click', stopAll);
+    const volSlider = document.getElementById('masterVol');
+    volSlider.addEventListener('input', () => {
+        masterVol = volSlider.value / 100;
+        document.getElementById('volVal').textContent = volSlider.value + '%';
+        // apply live to a playing bed (unless it's mid-fade)
+        CUES.forEach((c, i) => {
+            const a = players[i].audio;
+            if (!a.paused && !a._fadeIv) a.volume = masterVol;
+        });
+    });
+
+    document.addEventListener('keydown', (e) => {
+        // Ignore hotkeys while typing in a text/number box.
+        if (e.target && e.target.tagName === 'INPUT') return;
+        if (e.code === 'Space') { e.preventDefault(); fadeCurrentBed(); return; }
+        if (e.key === 'Escape') { stopAll(); return; }
+        const idx = CUES.findIndex(c => c.key === e.key);
+        if (idx >= 0) { e.preventDefault(); fireCue(idx); }
+    });
+</script>
+</body>
+</html>

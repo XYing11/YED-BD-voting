@@ -1,0 +1,9 @@
+{
+  "name": "voting-tool",
+  "version": "1.0.0",
+  "description": "A simple shared voting tool deployed on Vercel",
+  "dependencies": {
+    "@upstash/redis": "1.34.3",
+    "@vercel/blob": "^2.7.0"
+  }
+}

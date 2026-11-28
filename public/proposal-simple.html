@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Era Mosaic - Best Dress Voting Tool</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Righteous&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; line-height: 1.6; color: #222; background: #f8f9fc; }
+        .page { max-width: 860px; margin: 0 auto; background: white; box-shadow: 0 2px 16px rgba(0,0,0,0.06); }
+
+        .cover {
+            background: linear-gradient(135deg, #1a0533, #2d1b69);
+            padding: 24px 40px;
+            text-align: center;
+            color: white;
+        }
+        .cover .org { font-size: 0.7rem; letter-spacing: 4px; opacity: 0.7; margin-bottom: 4px; }
+        .cover h1 { font-family: 'Righteous', cursive; font-size: 2.2rem; background: linear-gradient(135deg, #f7c948, #ff6b35, #ff0080); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .cover .badge { display: inline-block; background: linear-gradient(135deg, #ff6b35, #f7c948); padding: 3px 14px; border-radius: 14px; font-weight: 700; font-size: 0.7rem; letter-spacing: 2px; margin: 8px 0; }
+        .cover .sub { font-size: 0.8rem; opacity: 0.6; margin-top: 4px; }
+
+        .content { padding: 30px 40px; }
+        h2 { font-size: 1.2rem; font-weight: 700; color: #1a0533; margin: 28px 0 10px; border-bottom: 2px solid #f7c948; display: inline-block; padding-bottom: 4px; }
+        h3 { font-size: 1rem; font-weight: 600; color: #2d1b69; margin: 16px 0 8px; }
+        p { margin-bottom: 10px; font-size: 0.9rem; color: #444; }
+        ul { margin: 6px 0 12px 20px; font-size: 0.85rem; color: #444; }
+        li { margin-bottom: 4px; }
+        table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.82rem; }
+        th { background: #1a0533; color: white; padding: 8px 10px; text-align: left; }
+        td { padding: 7px 10px; border-bottom: 1px solid #eee; }
+        tr:nth-child(even) td { background: #fafafa; }
+
+        .box { background: #f5f0ff; border-left: 3px solid #7928ca; padding: 14px 16px; margin: 12px 0; border-radius: 0 8px 8px 0; font-size: 0.85rem; }
+        .box strong { color: #7928ca; }
+        .cost { text-align: center; background: #e8faf0; border-left: 3px solid #28a745; padding: 16px; margin: 12px 0; border-radius: 0 8px 8px 0; }
+        .cost .amt { font-size: 2rem; font-weight: 800; color: #28a745; }
+        .pass { display: inline-block; background: #28a745; color: white; font-size: 0.65rem; font-weight: 700; padding: 2px 7px; border-radius: 8px; }
+
+        .flow { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 12px 0; flex-wrap: wrap; }
+        .flow-step { background: #1a0533; color: white; padding: 8px 12px; border-radius: 8px; font-size: 0.7rem; font-weight: 600; text-align: center; }
+        .flow-arrow { color: #7928ca; font-weight: 700; }
+
+        .screens { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin: 12px 0; }
+        .screen-card { border: 1px solid #eee; border-radius: 8px; overflow: hidden; text-align: center; }
+        .screen-card .lbl { background: #1a0533; color: white; padding: 5px; font-size: 0.7rem; font-weight: 600; }
+        .screen-card a { display: block; padding: 16px 10px; font-size: 0.75rem; color: #7928ca; text-decoration: none; font-weight: 600; }
+        .screen-card a:hover { background: #f5f0ff; }
+
+        .stress-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin: 12px 0; }
+        .stress-card { background: #f8f9fc; border: 1px solid #eee; border-radius: 8px; padding: 12px; text-align: center; }
+        .stress-card .num { font-size: 1.5rem; font-weight: 800; color: #28a745; }
+        .stress-card .desc { font-size: 0.7rem; color: #666; margin-top: 4px; }
+
+        .footer { text-align: center; padding: 20px; border-top: 1px solid #eee; font-size: 0.8rem; color: #888; }
+
+        @media (max-width: 600px) {
+            .cover { padding: 20px; }
+            .cover h1 { font-size: 1.6rem; }
+            .content { padding: 20px; }
+            .screens, .stress-grid { grid-template-columns: 1fr; }
+            .flow { font-size: 0.65rem; }
+        }
+        @media print { .page { box-shadow: none; } }
+    </style>
+</head>
+<body>
+<div class="page">
+    <div class="cover">
+        <div class="org">IWPB GTCM</div>
+        <h1>The Era Mosaic</h1>
+        <div class="badge">70s / 80s / 90s</div>
+        <div class="sub">Best Dress Voting Tool — Year End Dinner 2026</div>
+    </div>
+
+    <div class="content">
+        <h2>What Is It?</h2>
+        <p>A mobile-first, real-time voting tool for the Best Dress award. Attendees scan a QR code, drag to rank candidates, and results appear live on the big screen.</p>
+
+        <div class="box">
+            <strong>Highlights:</strong> Mobile-first • Live results projection • Zero cost • Retro-themed UI • Stress tested (250+ concurrent voters, 100% pass)
+        </div>
+
+        <h2>Screens</h2>
+        <div class="screens">
+            <div class="screen-card">
+                <div class="lbl">📱 Voter</div>
+                <a href="https://voting-tool-alpha.vercel.app/" target="_blank">Open Demo →</a>
+            </div>
+            <div class="screen-card">
+                <div class="lbl">📺 Live Results</div>
+                <a href="https://voting-tool-alpha.vercel.app/live.html" target="_blank">Open Demo →</a>
+            </div>
+            <div class="screen-card">
+                <div class="lbl">⚙️ Admin</div>
+                <a href="https://voting-tool-alpha.vercel.app/admin.html" target="_blank">Open Demo →</a>
+            </div>
+        </div>
+
+        <h2>How It Works</h2>
+        <div class="flow">
+            <div class="flow-step">🔧 Admin<br>sets up</div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">📱 Scan<br>QR code</div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">✋ Drag<br>to rank</div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">📺 Live<br>results</div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">🏆 Winner!</div>
+        </div>
+
+        <h3>Scoring Example</h3>
+        <p>3 voters rank 5 candidates. Points: 1st=10, 2nd=5, 3rd=3, 4th=2, 5th=1</p>
+        <table>
+            <tr><th>Rank</th><th>Voter A</th><th>Voter B</th><th>Voter C</th></tr>
+            <tr><td>1st (10 pts)</td><td>M3</td><td>M1</td><td>M1</td></tr>
+            <tr><td>2nd (5 pts)</td><td>M1</td><td>M3</td><td>M2</td></tr>
+            <tr><td>3rd (3 pts)</td><td>M2</td><td>M2</td><td>M3</td></tr>
+            <tr><td>4th (2 pts)</td><td>M4</td><td>M5</td><td>M4</td></tr>
+            <tr><td>5th (1 pt)</td><td>M5</td><td>M4</td><td>M5</td></tr>
+        </table>
+        <table>
+            <tr><th>Candidate</th><th>Calculation</th><th>Total</th></tr>
+            <tr><td><strong>M1 🏆</strong></td><td>Voter A(5) + Voter B(10) + Voter C(10)</td><td><strong>25</strong></td></tr>
+            <tr><td>M3</td><td>Voter A(10) + Voter B(5) + Voter C(3)</td><td><strong>18</strong></td></tr>
+            <tr><td>M2</td><td>Voter A(3) + Voter B(3) + Voter C(5)</td><td><strong>11</strong></td></tr>
+            <tr><td>M4</td><td>Voter A(2) + Voter B(1) + Voter C(2)</td><td><strong>5</strong></td></tr>
+            <tr><td>M5</td><td>Voter A(1) + Voter B(2) + Voter C(1)</td><td><strong>4</strong></td></tr>
+        </table>
+
+        <h3>Tie-Breaking</h3>
+        <p>If tied on points: ① Most 1st-place votes → ② Head-to-head (ranked higher by more voters) → ③ Earliest first vote</p>
+
+        <h2>Stress Test</h2>
+        <div class="stress-grid">
+            <div class="stress-card">
+                <div class="num">250</div>
+                <div class="desc">concurrent votes (Male)<br><span class="pass">100% PASS</span></div>
+            </div>
+            <div class="stress-card">
+                <div class="num">250</div>
+                <div class="desc">concurrent votes (Female)<br><span class="pass">100% PASS</span></div>
+            </div>
+            <div class="stress-card">
+                <div class="num">500</div>
+                <div class="desc">concurrent amendments<br><span class="pass">100% PASS</span></div>
+            </div>
+        </div>
+        <p style="font-size:0.8rem; color:#666;">1,000 total requests • 0 failures • Peak 147 req/sec • Avg response 3s</p>
+
+        <h2>Cost</h2>
+        <div class="cost">
+            <div class="amt">$0 / month</div>
+            <p style="margin-top:4px; color:#666; font-size:0.8rem;">Free tier: Vercel hosting + Upstash Redis + Vercel Blob</p>
+        </div>
+
+        <h2>Security</h2>
+        <ul>
+            <li>One vote per device per category (cookie-based)</li>
+            <li>No personal data collected — fully anonymous</li>
+            <li>Photos protected from download/save on mobile</li>
+            <li>No login required — frictionless QR access</li>
+        </ul>
+
+        <h2>Recommendation</h2>
+        <div class="box">
+            <p><strong>Ready for immediate use.</strong> Zero cost, proven reliability, professional themed UI. No further development or budget required.</p>
+        </div>
+    </div>
+
+    <div class="footer">
+        🔗 <a href="https://voting-tool-alpha.vercel.app/" style="color:#7928ca;">voting-tool-alpha.vercel.app</a> | IWPB GTCM Committee | August 2026
+    </div>
+</div>
+</body>
+</html>

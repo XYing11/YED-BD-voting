@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How to Vote - The Era Mosaic</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Righteous&family=Poppins:wght@400;600;700;800&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #1a0533;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(ellipse at 20% 50%, rgba(121, 40, 202, 0.15) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(255, 0, 128, 0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at 60% 80%, rgba(0, 212, 255, 0.08) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .page {
+            max-width: 1100px;
+            width: 100%;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header .org-name {
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 6px;
+        }
+
+        .header h1 {
+            font-family: 'Righteous', cursive;
+            font-size: 3rem;
+            background: linear-gradient(135deg, #f7c948, #ff6b35, #ff0080);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+            line-height: 1.1;
+        }
+
+        .header .subtitle {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .card {
+            background: rgba(20, 10, 50, 0.85);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 0, 128, 0.2);
+            border-radius: 20px;
+            padding: 32px 28px;
+            box-shadow:
+                0 10px 40px rgba(0, 0, 0, 0.3),
+                0 0 30px rgba(255, 0, 128, 0.08);
+            color: white;
+        }
+
+        .card-title {
+            font-family: 'Righteous', cursive;
+            font-size: 1.4rem;
+            text-align: center;
+            margin-bottom: 6px;
+        }
+
+        .card-subtitle {
+            text-align: center;
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.5);
+            margin-bottom: 24px;
+        }
+
+        /* === DRAG DEMO === */
+        .drag-demo {
+            position: relative;
+            padding: 0 4px;
+        }
+
+        .drag-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .drag-labels .top { color: #ff0080; }
+        .drag-labels .bottom { color: rgba(255, 255, 255, 0.35); }
+
+        .demo-list {
+            position: relative;
+            height: 320px;
+        }
+
+        .demo-item {
+            display: flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            padding: 14px 16px;
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 68px;
+            transition: none;
+        }
+
+        .demo-item.item-0 { top: 0px; }
+        .demo-item.item-1 { top: 78px; }
+        .demo-item.item-2 { top: 156px; }
+        .demo-item.item-3 { top: 234px; }
+
+        .demo-item.dragging {
+            border-color: #bf00ff;
+            background: rgba(191, 0, 255, 0.15);
+            box-shadow: 0 8px 25px rgba(191, 0, 255, 0.35), 0 0 15px rgba(191, 0, 255, 0.2);
+            z-index: 10;
+        }
+
+        .demo-item.shifting-up {
+            transition: top 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .demo-item.shifting-down {
+            transition: top 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .item-handle {
+            font-size: 1.5rem;
+            color: rgba(255, 255, 255, 0.35);
+            margin-right: 10px;
+            line-height: 1;
+        }
+
+        .demo-item.dragging .item-handle {
+            color: #ff0080;
+        }
+
+        .item-rank {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.75rem;
+            margin-right: 12px;
+            flex-shrink: 0;
+            transition: all 0.3s;
+        }
+
+        .item-rank.r1 { background: rgba(255, 0, 128, 0.25); color: #ff0080; border: 1.5px solid rgba(255, 0, 128, 0.5); }
+        .item-rank.r2 { background: rgba(255, 107, 53, 0.2); color: #ff6b35; border: 1.5px solid rgba(255, 107, 53, 0.4); }
+        .item-rank.r3 { background: rgba(247, 201, 72, 0.2); color: #f7c948; border: 1.5px solid rgba(247, 201, 72, 0.4); }
+        .item-rank.r4 { background: rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.5); border: 1.5px solid rgba(255, 255, 255, 0.2); }
+
+        .item-photo {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            margin-right: 12px;
+            flex-shrink: 0;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .item-name {
+            font-size: 0.92rem;
+            font-weight: 500;
+            color: white;
+            flex: 1;
+        }
+
+        /* Finger cursor overlay */
+        .finger-cursor {
+            position: absolute;
+            font-size: 1.8rem;
+            z-index: 20;
+            pointer-events: none;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+            opacity: 0;
+        }
+
+        /* === PHOTO TAP DEMO === */
+        .photo-demo-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .photo-before-after {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .photo-before {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .photo-thumb {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 2.5px solid rgba(255, 255, 255, 0.25);
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #6366f1, #a855f7);
+        }
+
+        .photo-thumb.tapped {
+            border-color: #00d4ff;
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.4);
+        }
+
+        .photo-thumb-label {
+            font-size: 0.7rem;
+            color: rgba(255, 255, 255, 0.45);
+            font-weight: 600;
+        }
+
+        .photo-arrow {
+            font-size: 2rem;
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        .photo-after {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .photo-enlarged {
+            width: 160px;
+            height: 160px;
+            border-radius: 16px;
+            border: 2px solid rgba(0, 212, 255, 0.35);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6, #a855f7);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4), 0 0 25px rgba(0, 212, 255, 0.12);
+            position: relative;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: opacity 0.4s, transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .photo-enlarged.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .photo-enlarged-name {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: white;
+            opacity: 0;
+            transition: opacity 0.3s 0.2s;
+        }
+
+        .photo-enlarged-name.visible {
+            opacity: 1;
+        }
+
+        .photo-finger {
+            position: absolute;
+            font-size: 1.5rem;
+            z-index: 20;
+            pointer-events: none;
+            opacity: 0;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+        }
+
+        /* Callout */
+        .callout {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-top: 24px;
+            padding: 14px 16px;
+            background: rgba(255, 0, 128, 0.05);
+            border: 1px solid rgba(255, 0, 128, 0.15);
+            border-radius: 12px;
+        }
+
+        .callout.cyan-callout {
+            background: rgba(0, 212, 255, 0.05);
+            border-color: rgba(0, 212, 255, 0.15);
+        }
+
+        .callout-icon {
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .callout-text {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.5;
+        }
+
+        .callout-text strong {
+            color: white;
+        }
+
+        .callout-text .pink { color: #ff0080; font-weight: 700; }
+        .callout-text .cyan { color: #00d4ff; font-weight: 700; }
+
+        @media (max-width: 900px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+                max-width: 520px;
+                margin: 0 auto;
+            }
+            .header h1 { font-size: 2.2rem; }
+        }
+
+        @media (max-width: 480px) {
+            body { padding: 20px 12px; }
+            .card { padding: 24px 18px; }
+            .header h1 { font-size: 1.8rem; }
+            .photo-enlarged { width: 120px; height: 120px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <div class="header">
+            <div class="org-name">IWPB GTCM · Year End Dinner 2026</div>
+            <h1>How to Vote</h1>
+            <p class="subtitle">Best Dressed — The Era Mosaic 🪩</p>
+        </div>
+
+        <div class="content-grid">
+            <!-- LEFT: Drag to Rank -->
+            <div class="card">
+                <div class="card-title">☝️ Drag to Rank</div>
+                <div class="card-subtitle">Hold ⠿ and drag up/down to reorder</div>
+
+                <div class="drag-demo">
+                    <div class="drag-labels">
+                        <span class="top">#1 ↑ Favourite</span>
+                        <span class="bottom">↓ Least Fav</span>
+                    </div>
+
+                    <div class="demo-list" id="demoList">
+                        <div class="demo-item item-0" id="item-0" data-pos="0">
+                            <span class="item-handle">⠿</span>
+                            <span class="item-rank r1">1</span>
+                            <div class="item-photo" style="background: linear-gradient(135deg, #6366f1, #a855f7);">
+                                <svg viewBox="0 0 40 40" style="width:100%;height:100%"><text x="20" y="27" text-anchor="middle" font-size="16" font-weight="800" fill="white" font-family="sans-serif">K</text></svg>
+                            </div>
+                            <span class="item-name">Kiro</span>
+                        </div>
+
+                        <div class="demo-item item-1" id="item-1" data-pos="1">
+                            <span class="item-handle">⠿</span>
+                            <span class="item-rank r2">2</span>
+                            <div class="item-photo" style="background: linear-gradient(135deg, #f59e0b, #ef4444);">
+                                <svg viewBox="0 0 40 40" style="width:100%;height:100%"><text x="20" y="27" text-anchor="middle" font-size="16" font-weight="800" fill="white" font-family="sans-serif">A</text></svg>
+                            </div>
+                            <span class="item-name">Alex</span>
+                        </div>
+
+                        <div class="demo-item item-2" id="item-2" data-pos="2">
+                            <span class="item-handle">⠿</span>
+                            <span class="item-rank r3">3</span>
+                            <div class="item-photo" style="background: linear-gradient(135deg, #10b981, #06b6d4);">
+                                <svg viewBox="0 0 40 40" style="width:100%;height:100%"><text x="20" y="27" text-anchor="middle" font-size="16" font-weight="800" fill="white" font-family="sans-serif">S</text></svg>
+                            </div>
+                            <span class="item-name">Sam</span>
+                        </div>
+
+                        <div class="demo-item item-3" id="item-3" data-pos="3">
+                            <span class="item-handle">⠿</span>
+                            <span class="item-rank r4">4</span>
+                            <div class="item-photo" style="background: linear-gradient(135deg, #ec4899, #f43f5e);">
+                                <svg viewBox="0 0 40 40" style="width:100%;height:100%"><text x="20" y="27" text-anchor="middle" font-size="16" font-weight="800" fill="white" font-family="sans-serif">M</text></svg>
+                            </div>
+                            <span class="item-name">Mia</span>
+                        </div>
+
+                        <div class="finger-cursor" id="dragFinger">👆</div>
+                    </div>
+                </div>
+
+                <div class="callout">
+                    <span class="callout-icon">💡</span>
+                    <div class="callout-text">
+                        <strong>Grab the <span class="pink">⠿</span> handle</strong> and drag to reorder.<br>
+                        Top = <span class="pink">#1 favourite</span> (most points).<br>
+                        You must rank <strong>all</strong> candidates!
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT: Tap Photo -->
+            <div class="card">
+                <div class="card-title">🔍 Tap Photo to Enlarge</div>
+                <div class="card-subtitle">Not sure who's who? Tap any photo!</div>
+
+                <div class="photo-demo-container">
+                    <div class="photo-before-after">
+                        <div class="photo-before">
+                            <div class="photo-thumb" id="photoThumb">
+                                <svg viewBox="0 0 60 60" style="width:100%;height:100%"><text x="30" y="38" text-anchor="middle" font-size="22" font-weight="800" fill="white" font-family="sans-serif">K</text></svg>
+                            </div>
+                            <span class="photo-thumb-label">in the list</span>
+                            <div class="photo-finger" id="photoFinger">👆</div>
+                        </div>
+
+                        <div class="photo-arrow" id="photoArrow">→</div>
+
+                        <div class="photo-after">
+                            <div class="photo-enlarged" id="photoEnlarged">
+                                <svg viewBox="0 0 160 160" style="width:100%;height:100%">
+                                    <text x="80" y="75" text-anchor="middle" font-size="40" font-weight="800" fill="white" font-family="sans-serif">Kiro</text>
+                                    <text x="80" y="105" text-anchor="middle" font-size="14" fill="rgba(255,255,255,0.6)" font-family="sans-serif">✨ Best Dressed</text>
+                                </svg>
+                            </div>
+                            <div class="photo-enlarged-name" id="photoName">Kiro</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="callout cyan-callout">
+                    <span class="callout-icon">📸</span>
+                    <div class="callout-text">
+                        <strong>Tap the <span class="cyan">round photo</span></strong> to see a full-size preview.<br>
+                        Helps you identify each candidate!<br>
+                        Tap anywhere to close the enlarged view.
+                    </div>
+                </div>
+
+                <div class="callout" style="margin-top: 12px;">
+                    <span class="callout-icon">🔄</span>
+                    <div class="callout-text">
+                        <strong>Changed your mind?</strong> Tap "Change Ranking" to re-order anytime while voting is open.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // === DRAG ANIMATION ===
+        const ITEM_HEIGHT = 68;
+        const GAP = 10;
+        const SLOT = ITEM_HEIGHT + GAP; // 78px per slot
+
+        const items = [
+            document.getElementById('item-0'),
+            document.getElementById('item-1'),
+            document.getElementById('item-2'),
+            document.getElementById('item-3'),
+        ];
+        const finger = document.getElementById('dragFinger');
+
+        const RANK_CLASSES = ['r1', 'r2', 'r3', 'r4'];
+        const names = ['Kiro', 'Alex', 'Sam', 'Mia'];
+
+        // Current order (indices into items[])
+        let order = [0, 1, 2, 3];
+
+        function positionAll(animate) {
+            order.forEach((itemIdx, pos) => {
+                const el = items[itemIdx];
+                if (animate && !el.classList.contains('dragging')) {
+                    el.classList.add('shifting-up');
+                } else {
+                    el.classList.remove('shifting-up');
+                }
+                el.style.top = (pos * SLOT) + 'px';
+                // Update rank badge
+                const rankEl = el.querySelector('.item-rank');
+                rankEl.className = 'item-rank ' + RANK_CLASSES[pos];
+                rankEl.textContent = pos + 1;
+            });
+        }
+
+        function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+        async function animateDrag(fromOrderIdx, toOrderIdx) {
+            const itemIdx = order[fromOrderIdx];
+            const el = items[itemIdx];
+
+            // Show finger at the handle of the item
+            const startTop = fromOrderIdx * SLOT + ITEM_HEIGHT / 2;
+            const endTop = toOrderIdx * SLOT + ITEM_HEIGHT / 2;
+
+            // Move finger to start position
+            finger.style.top = (startTop + 10) + 'px';
+            finger.style.left = '20px';
+            finger.style.opacity = '1';
+            finger.style.transition = 'top 0.3s ease, opacity 0.3s';
+            await sleep(400);
+
+            // Start dragging - add drag style
+            el.classList.add('dragging');
+            el.style.transition = 'top 0.6s cubic-bezier(0.4, 0, 0.2, 1)';
+            await sleep(100);
+
+            // Move the item to new position
+            el.style.top = (toOrderIdx * SLOT) + 'px';
+
+            // Move finger along
+            finger.style.top = (endTop + 10) + 'px';
+            finger.style.transition = 'top 0.6s cubic-bezier(0.4, 0, 0.2, 1)';
+
+            // Shift other items
+            if (toOrderIdx < fromOrderIdx) {
+                // Moving up: items between toOrderIdx and fromOrderIdx shift down
+                for (let i = fromOrderIdx - 1; i >= toOrderIdx; i--) {
+                    const shiftIdx = order[i];
+                    items[shiftIdx].classList.add('shifting-down');
+                    items[shiftIdx].style.transition = 'top 0.35s cubic-bezier(0.4, 0, 0.2, 1)';
+                    items[shiftIdx].style.top = ((i + 1) * SLOT) + 'px';
+                }
+            } else {
+                // Moving down: items between fromOrderIdx and toOrderIdx shift up
+                for (let i = fromOrderIdx + 1; i <= toOrderIdx; i++) {
+                    const shiftIdx = order[i];
+                    items[shiftIdx].classList.add('shifting-up');
+                    items[shiftIdx].style.transition = 'top 0.35s cubic-bezier(0.4, 0, 0.2, 1)';
+                    items[shiftIdx].style.top = ((i - 1) * SLOT) + 'px';
+                }
+            }
+
+            await sleep(700);
+
+            // Update order array
+            const [removed] = order.splice(fromOrderIdx, 1);
+            order.splice(toOrderIdx, 0, removed);
+
+            // Remove transitions and update ranks
+            items.forEach(item => {
+                item.classList.remove('dragging', 'shifting-up', 'shifting-down');
+                item.style.transition = 'none';
+            });
+            positionAll(false);
+
+            // Hide finger
+            await sleep(300);
+            finger.style.opacity = '0';
+            await sleep(400);
+        }
+
+        async function dragLoop() {
+            while (true) {
+                // Drag item from position 2 to position 0 (move up)
+                await sleep(1500);
+                await animateDrag(2, 0);
+
+                // Pause
+                await sleep(2000);
+
+                // Drag item from position 3 to position 1
+                await animateDrag(3, 1);
+
+                // Pause
+                await sleep(2000);
+
+                // Reset to original order
+                order = [0, 1, 2, 3];
+                items.forEach(item => { item.style.transition = 'none'; });
+                positionAll(false);
+
+                await sleep(1000);
+
+                // Drag item from position 1 to position 3 (move down)
+                await animateDrag(1, 3);
+
+                await sleep(2000);
+
+                // Drag from 0 to 1
+                await animateDrag(0, 2);
+
+                await sleep(2500);
+
+                // Reset
+                order = [0, 1, 2, 3];
+                items.forEach(item => { item.style.transition = 'none'; });
+                positionAll(false);
+            }
+        }
+
+        // === PHOTO TAP ANIMATION ===
+        const photoThumb = document.getElementById('photoThumb');
+        const photoFinger = document.getElementById('photoFinger');
+        const photoEnlarged = document.getElementById('photoEnlarged');
+        const photoName = document.getElementById('photoName');
+        const photoArrow = document.getElementById('photoArrow');
+
+        async function photoLoop() {
+            while (true) {
+                // Reset state
+                photoThumb.classList.remove('tapped');
+                photoEnlarged.classList.remove('visible');
+                photoName.classList.remove('visible');
+                photoFinger.style.opacity = '0';
+                photoFinger.style.transition = 'none';
+                photoFinger.style.top = '0px';
+                photoFinger.style.left = '30px';
+
+                await sleep(2000);
+
+                // Show finger approaching the thumbnail
+                photoFinger.style.transition = 'opacity 0.3s, top 0.3s, left 0.3s';
+                photoFinger.style.opacity = '1';
+                photoFinger.style.top = '45px';
+                photoFinger.style.left = '35px';
+
+                await sleep(600);
+
+                // Tap! 
+                photoFinger.style.transform = 'scale(0.85)';
+                photoThumb.classList.add('tapped');
+                await sleep(150);
+                photoFinger.style.transform = 'scale(1)';
+
+                await sleep(300);
+
+                // Hide finger
+                photoFinger.style.opacity = '0';
+
+                // Show enlarged photo
+                await sleep(200);
+                photoEnlarged.classList.add('visible');
+                await sleep(300);
+                photoName.classList.add('visible');
+
+                // Hold for viewing
+                await sleep(3500);
+
+                // Fade out enlarged
+                photoEnlarged.classList.remove('visible');
+                photoName.classList.remove('visible');
+                photoThumb.classList.remove('tapped');
+
+                await sleep(1500);
+            }
+        }
+
+        // Start both animations
+        positionAll(false);
+        dragLoop();
+        photoLoop();
+    </script>
+</body>
+</html>

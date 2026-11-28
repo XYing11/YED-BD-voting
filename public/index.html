@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Era Mosaic - IWPB GTCM Year End Dinner 2026</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Righteous&family=Poppins:wght@400;600;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #1a0533;
+            background-image: url('/bg.webp');
+            background-size: cover;
+            background-position: center top;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+            min-height: 100vh;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 5, 30, 0.3);
+            pointer-events: none;
+        }
+
+        body::after {
+            display: none;
+        }
+
+        .container {
+            background: rgba(20, 10, 50, 0.85);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 0, 128, 0.3);
+            border-radius: 20px;
+            padding: 40px 32px;
+            max-width: 560px;
+            width: 100%;
+            box-shadow:
+                0 20px 60px rgba(0, 0, 0, 0.6),
+                0 0 40px rgba(255, 0, 128, 0.15),
+                0 0 80px rgba(0, 255, 255, 0.08);
+            position: relative;
+            color: white;
+        }
+
+        .event-header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .event-header .org-name {
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 4px;
+        }
+
+        .event-header h1 {
+            font-family: 'Righteous', cursive;
+            font-size: 2.2rem;
+            background: linear-gradient(135deg, #f7c948, #ff6b35, #ff0080);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 2px;
+            line-height: 1.1;
+        }
+
+        .event-header .theme-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #ff6b35, #f7c948, #e91e9c);
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 4px 16px;
+            border-radius: 20px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin: 8px 0;
+        }
+
+        .event-header .subtitle {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.7rem;
+            margin-top: 6px;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+            text-transform: uppercase;
+            box-shadow: 0 0 12px rgba(255, 107, 53, 0.4);
+        }
+
+        .event-header .subtitle {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+            margin-top: 8px;
+        }
+
+        .live-badge {
+            display: inline-block;
+            background: #28a745;
+            color: white;
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 10px;
+            margin-left: 6px;
+            vertical-align: middle;
+            animation: pulse 2s infinite;
+            letter-spacing: 0.5px;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        /* Category sections */
+        .category-section {
+            margin-bottom: 28px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            padding: 20px;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .category-section.voted {
+            border-color: rgba(0, 255, 128, 0.4);
+            background: rgba(0, 255, 128, 0.05);
+            box-shadow: 0 0 15px rgba(0, 255, 128, 0.15);
+        }
+
+        .category-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .category-title .voted-check {
+            color: #00ff80;
+            font-size: 1.1rem;
+        }
+
+        .ranking-instructions {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.5);
+            margin-bottom: 14px;
+            text-align: center;
+            font-weight: 400;
+        }
+
+        .ranking-instructions strong {
+            color: #ff0080;
+        }
+
+        /* Candidate cards for ranking */
+        .candidate {
+            display: flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin-bottom: 10px;
+            cursor: grab;
+            transition: all 0.2s ease;
+            user-select: none;
+            min-height: 64px;
+            position: relative;
+            will-change: transform;
+        }
+
+        .candidate:hover {
+            border-color: rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        @media (hover: none) {
+            .candidate:hover {
+                border-color: rgba(255, 255, 255, 0.15);
+                background: rgba(255, 255, 255, 0.08);
+            }
+        }
+
+        .candidate.dragging {
+            opacity: 0.95;
+            border-color: #bf00ff;
+            background: rgba(191, 0, 255, 0.15);
+            box-shadow: 0 10px 30px rgba(191, 0, 255, 0.4), 0 0 20px rgba(191, 0, 255, 0.2);
+            z-index: 100;
+            position: relative;
+        }
+
+        .candidate.touch-active {
+            border-color: #bf00ff;
+            background: rgba(191, 0, 255, 0.1);
+            box-shadow: 0 4px 15px rgba(191, 0, 255, 0.2);
+        }
+
+        .drag-handle {
+            font-size: 1.6rem;
+            color: rgba(255, 255, 255, 0.4);
+            margin-right: 8px;
+            cursor: grab;
+            user-select: none;
+            padding: 8px 8px;
+            border-radius: 6px;
+            transition: background 0.2s, color 0.2s;
+            touch-action: none;
+            line-height: 1;
+        }
+
+        .rank-number {
+            font-size: 0.85rem;
+            font-weight: 700;
+            width: 26px;
+            height: 26px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            margin-right: 10px;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+        }
+
+        .rank-number.rank-1 {
+            background: rgba(255, 0, 128, 0.2);
+            color: #ff0080;
+            border: 1.5px solid rgba(255, 0, 128, 0.5);
+        }
+
+        .rank-number.rank-2 {
+            background: rgba(255, 107, 53, 0.15);
+            color: #ff6b35;
+            border: 1.5px solid rgba(255, 107, 53, 0.4);
+        }
+
+        .rank-number.rank-3 {
+            background: rgba(247, 201, 72, 0.15);
+            color: #f7c948;
+            border: 1.5px solid rgba(247, 201, 72, 0.4);
+        }
+
+        .rank-number.rank-other {
+            background: rgba(255, 255, 255, 0.08);
+            color: rgba(255, 255, 255, 0.5);
+            border: 1.5px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .drag-handle:hover {
+            background: rgba(255, 0, 128, 0.15);
+            color: #ff0080;
+        }
+
+        .drag-handle:active {
+            cursor: grabbing;
+            background: rgba(255, 0, 128, 0.25);
+            color: #ff0080;
+        }
+
+        .drag-list {
+            min-height: 50px;
+        }
+
+        .rank-label {
+            font-size: 0.9rem;
+            font-weight: 700;
+            padding: 8px 12px;
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+
+        .rank-label.top-label {
+            color: #ff0080;
+            text-shadow: 0 0 8px rgba(255, 0, 128, 0.4);
+        }
+
+        .rank-label.bottom-label {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .drag-list .candidate {
+            transition: transform 0.2s ease;
+        }
+
+        .candidate.ranked {
+            border-color: rgba(255, 255, 255, 0.15);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .candidate.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .rank-badge {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.85rem;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+
+        .rank-badge.empty {
+            background: rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.4);
+            border: 2px dashed rgba(255, 255, 255, 0.3);
+        }
+
+        .rank-badge.rank-1 {
+            background: linear-gradient(135deg, #F7C948, #D4AF37);
+            color: white;
+        }
+
+        .rank-badge.rank-2 {
+            background: linear-gradient(135deg, #B8C4D4, #8E9AAF);
+            color: white;
+        }
+
+        .rank-badge.rank-3 {
+            background: linear-gradient(135deg, #CD7F32, #A0522D);
+            color: white;
+        }
+
+        .rank-badge.rank-other {
+            background: linear-gradient(135deg, #888, #666);
+            color: white;
+        }
+
+        .rank-badge.rank-4 {
+            background: linear-gradient(135deg, #2ECC71, #27AE60);
+            color: white;
+        }
+
+        .rank-badge.rank-5 {
+            background: linear-gradient(135deg, #5DADE2, #2E86C1);
+            color: white;
+        }
+
+        .candidate-label {
+            flex: 1;
+            font-size: 0.95rem;
+            color: white;
+            font-weight: 500;
+        }
+
+        .candidate-photo {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            margin-right: 10px;
+            flex-shrink: 0;
+            cursor: pointer;
+            transition: transform 0.15s;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+            pointer-events: auto;
+        }
+
+        .candidate-photo:active {
+            transform: scale(0.9);
+        }
+
+        /* Photo lightbox */
+        .photo-lightbox {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            animation: fadeIn 0.2s ease;
+            cursor: pointer;
+            padding: 20px;
+        }
+
+        .photo-lightbox img {
+            max-width: 90%;
+            max-height: 80vh;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            animation: successPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+            pointer-events: none;
+        }
+
+        .photo-lightbox .lightbox-name {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            text-align: center;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+        }
+
+        .candidate-photo-placeholder {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            margin-right: 10px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 1.1rem;
+        }
+
+        .rank-points {
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.5);
+            font-weight: 600;
+        }
+
+        /* Submit button */
+        .vote-btn {
+            width: 100%;
+            padding: 13px;
+            background: linear-gradient(135deg, #7928ca 0%, #ff0080 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 12px;
+            letter-spacing: 0.5px;
+            box-shadow: 0 0 20px rgba(255, 0, 128, 0.3);
+        }
+
+        .vote-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 0, 128, 0.5), 0 0 30px rgba(121, 40, 202, 0.4);
+        }
+
+        .vote-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+            pointer-events: none; /* block all clicks/taps while submitting */
+        }
+
+        .clear-btn {
+            width: 100%;
+            padding: 10px;
+            background: transparent;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            color: rgba(255, 255, 255, 0.6);
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: all 0.2s;
+        }
+
+        .clear-btn:hover {
+            border-color: #ff4757;
+            color: #ff4757;
+        }
+
+        /* Voted state */
+        .voted-message {
+            text-align: center;
+            padding: 12px;
+            color: #00ff80;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .ranking-summary {
+            margin: 10px 0;
+        }
+
+        .ranking-summary-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 12px;
+            border-radius: 8px;
+            margin-bottom: 6px;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .ranking-summary-item .rank-num {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.75rem;
+            color: white;
+            margin-right: 10px;
+            flex-shrink: 0;
+        }
+
+        .ranking-summary-item .rank-num.r1 { background: linear-gradient(135deg, #F7C948, #D4AF37); }
+        .ranking-summary-item .rank-num.r2 { background: linear-gradient(135deg, #B8C4D4, #8E9AAF); }
+        .ranking-summary-item .rank-num.r3 { background: linear-gradient(135deg, #CD7F32, #A0522D); }
+        .ranking-summary-item .rank-num.r4 { background: linear-gradient(135deg, #2ECC71, #27AE60); }
+        .ranking-summary-item .rank-num.r5 { background: linear-gradient(135deg, #5DADE2, #2E86C1); }
+        .ranking-summary-item .rank-num.r-other { background: linear-gradient(135deg, #888, #666); }
+
+        .ranking-summary-item .name {
+            flex: 1;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: white;
+        }
+
+        .ranking-summary-item .pts {
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.5);
+            font-weight: 600;
+        }
+
+        .change-btn {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            background: transparent;
+            border: 2px solid #ff0080;
+            color: #ff0080;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 8px;
+        }
+
+        .change-btn:hover {
+            background: #ff0080;
+            color: white;
+            box-shadow: 0 0 15px rgba(255, 0, 128, 0.4);
+        }
+
+        .cancel-btn {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            background: transparent;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: rgba(255, 255, 255, 0.6);
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: all 0.2s;
+        }
+
+        .cancel-btn:hover { background: rgba(255, 255, 255, 0.08); }
+
+        .locked-message {
+            text-align: center;
+            padding: 8px;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.8rem;
+            font-style: italic;
+        }
+
+        /* Closed/waiting states */
+        .closed-message {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .closed-message .icon { font-size: 3rem; margin-bottom: 14px; }
+        .closed-message h2 { font-size: 1.3rem; color: white; margin-bottom: 8px; }
+        .closed-message p { color: rgba(255, 255, 255, 0.6); font-size: 0.9rem; }
+
+        .loading {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.6);
+            padding: 40px 0;
+            font-size: 0.95rem;
+        }
+
+        @media (max-width: 480px) {
+            .container { padding: 20px 16px; }
+            .event-header h1 { font-size: 1.4rem; }
+            .event-header .theme-badge { font-size: 0.7rem; padding: 3px 10px; }
+            .category-section { padding: 16px 14px; }
+            .category-title { font-size: 1.05rem; }
+            .ranking-instructions { font-size: 0.75rem; }
+
+            .candidate {
+                padding: 16px 14px;
+                margin-bottom: 8px;
+                border-radius: 12px;
+                min-height: 68px;
+            }
+
+            .candidate-label { font-size: 1rem; }
+
+            .drag-handle {
+                font-size: 1.5rem;
+                padding: 10px 8px;
+            }
+
+            .rank-badge {
+                width: 38px;
+                height: 38px;
+                font-size: 0.95rem;
+            }
+
+            .vote-btn {
+                padding: 18px;
+                font-size: 1.1rem;
+                border-radius: 12px;
+            }
+
+            .clear-btn, .change-btn, .cancel-btn {
+                padding: 14px;
+                font-size: 0.9rem;
+            }
+
+            .ranking-summary-item {
+                padding: 10px 12px;
+            }
+
+            .ranking-summary-item .rank-num {
+                width: 30px;
+                height: 30px;
+                font-size: 0.8rem;
+            }
+
+            .ranking-summary-item .name {
+                font-size: 0.95rem;
+            }
+        }
+
+        /* Extra small screens */
+        @media (max-width: 360px) {
+            .container { padding: 16px 12px; }
+            .event-header h1 { font-size: 1.2rem; }
+            .category-section { padding: 14px 12px; }
+            .candidate { padding: 12px; }
+        }
+
+        /* Progress indicator */
+        .progress-bar-container {
+            margin-bottom: 20px;
+            padding: 12px 16px;
+            background: rgba(255, 0, 128, 0.08);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 0, 128, 0.15);
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.6);
+            font-weight: 600;
+        }
+
+        .progress-label .count {
+            color: #ff0080;
+            font-weight: 800;
+        }
+
+        .progress-track {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #ff0080, #bf00ff);
+            border-radius: 4px;
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 10px rgba(255, 0, 128, 0.5);
+        }
+
+        .progress-fill.complete {
+            background: linear-gradient(135deg, #00ff80, #00d4ff);
+            box-shadow: 0 0 10px rgba(0, 255, 128, 0.5);
+        }
+
+        /* Success animation overlay */
+        .success-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(10, 5, 30, 0.7);
+            z-index: 9999;
+            animation: fadeIn 0.2s ease;
+            pointer-events: none;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .success-content {
+            background: rgba(20, 10, 50, 0.95);
+            border: 1px solid rgba(0, 255, 128, 0.4);
+            border-radius: 20px;
+            padding: 36px 48px;
+            text-align: center;
+            animation: successPop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), 0 0 30px rgba(0, 255, 128, 0.2);
+        }
+
+        @keyframes successPop {
+            0% { transform: scale(0.3); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .success-content .checkmark {
+            font-size: 3.5rem;
+            animation: checkBounce 0.6s ease 0.2s both;
+        }
+
+        @keyframes checkBounce {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.3); }
+            100% { transform: scale(1); }
+        }
+
+        .success-content .msg {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #00ff80;
+            margin-top: 8px;
+        }
+
+        .success-content .sub-msg {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.6);
+            margin-top: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="event-header">
+            <div class="org-name">IWPB GTCM</div>
+            <h1 id="eventTitle">The Era Mosaic</h1>
+            <div class="theme-badge" id="themeBadge">70s / 80s / 90s</div>
+            <p class="subtitle">★ Year End Dinner 2026 ★ <span class="live-badge">LIVE</span></p>
+        </div>
+
+        <div id="content">
+            <div class="loading" id="loading">Loading poll...</div>
+        </div>
+    </div>
+
+    <script>
+        let config = null;
+        let categoryStatus = {};
+        let votedCategories = {}; // { categoryId: [1st, 2nd, 3rd] }
+        let currentRankings = {}; // { categoryId: [1st, 2nd, 3rd] } - in progress
+        let changingCategories = {};
+        const submittingCategories = {}; // in-flight submit guard: { categoryId: true }
+
+        // Establish a STABLE voter id on the client, before any vote is sent.
+        // This is critical: if the id were only created server-side per request,
+        // two rapid first-clicks (before any cookie is stored) would each get a
+        // different random id, bypass the per-voter lock, and double-count.
+        // Generating it here means both concurrent clicks carry the same id.
+        function getCookie(name) {
+            const m = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+            return m ? decodeURIComponent(m[1]) : null;
+        }
+        function ensureVoterId() {
+            let id = getCookie('voter_id');
+            if (!id || !/^[a-f0-9]{32}$/.test(id)) {
+                const bytes = new Uint8Array(16);
+                (window.crypto || window.msCrypto).getRandomValues(bytes);
+                id = Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+                // 1 year, path=/. Not HttpOnly so the client owns it; the server
+                // reads it from the request cookie for authoritative dedup.
+                document.cookie = 'voter_id=' + id + '; Path=/; Max-Age=31536000; SameSite=Strict';
+            }
+            return id;
+        }
+        const VOTER_ID = ensureVoterId();
+
+        async function init() {
+            try {
+                const [statusRes, configRes, checkRes] = await Promise.all([
+                    fetch('/api/status'),
+                    fetch('/api/config'),
+                    fetch('/api/check')
+                ]);
+
+                const statusData = await statusRes.json();
+                config = await configRes.json();
+                const checkData = await checkRes.json();
+
+                categoryStatus = statusData.categories || {};
+                votedCategories = checkData.voted || {};
+
+                document.getElementById('eventTitle').textContent = config.eventTitle || 'The Era Mosaic';
+                if (config.theme) {
+                    document.getElementById('themeBadge').textContent = config.theme;
+                }
+
+                renderCategories();
+            } catch (error) {
+                document.getElementById('loading').textContent = 'Failed to load poll. Please refresh.';
+            }
+        }
+
+        function sanitizeVotedCategories() {
+            if (!config || !Array.isArray(config.categories)) return;
+            for (const cat of config.categories) {
+                const voted = votedCategories[cat.id];
+                if (!Array.isArray(voted)) continue;
+                const validIds = new Set(cat.candidates.map(c => c.id));
+                // If any voted candidate ID is no longer in the config, the stored
+                // ranking is stale — remove it so the voter sees a fresh ballot
+                // instead of "undefined" entries.
+                const allValid = voted.length === cat.candidates.length && voted.every(id => validIds.has(id));
+                if (!allValid) {
+                    delete votedCategories[cat.id];
+                }
+            }
+        }
+
+        function renderCategories() {
+            const contentEl = document.getElementById('content');
+
+            // Drop any voted rankings whose candidate IDs no longer exist in the
+            // current config (e.g. admin re-saved the poll). Stale IDs would
+            // otherwise render as "undefined" labels/photos.
+            sanitizeVotedCategories();
+
+            // Check if ALL categories have ended
+            if (config.categories && config.categories.every(cat => categoryStatus[cat.id] === 'ended')) {
+                contentEl.innerHTML = `
+                    <div class="closed-message">
+                        <div class="icon">🎉</div>
+                        <h2>Voting has ended!</h2>
+                        <p>Thank you for participating. The results are in!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const hasAnyOpen = config.categories.some(cat => categoryStatus[cat.id] === 'open');
+            const hasAnyVoted = config.categories.some(cat => !!votedCategories[cat.id]);
+
+            if (!hasAnyOpen) {
+                // No categories are open — show appropriate message
+                if (hasAnyVoted) {
+                    contentEl.innerHTML = `
+                        <div class="closed-message">
+                            <div class="icon">🎶</div>
+                            <h2>Stay tuned — next category coming up!</h2>
+                            <p>The host will open the next round shortly.</p>
+                        </div>
+                    `;
+                } else {
+                    contentEl.innerHTML = `
+                        <div class="closed-message">
+                            <div class="icon">⏳</div>
+                            <h2>Voting hasn't started yet</h2>
+                            <p>Please wait for the host to open voting. Stay tuned!</p>
+                        </div>
+                    `;
+                }
+                return;
+            }
+
+            let html = '';
+
+            // Progress indicator
+            const openCategories = config.categories.filter(cat => categoryStatus[cat.id] === 'open' || Array.isArray(votedCategories[cat.id]));
+            const completedCategories = openCategories.filter(cat => Array.isArray(votedCategories[cat.id]) && !changingCategories[cat.id]);
+            const totalCats = openCategories.length;
+            const doneCats = completedCategories.length;
+            const progressPct = totalCats > 0 ? Math.round((doneCats / totalCats) * 100) : 0;
+            const isAllDone = doneCats === totalCats && totalCats > 0;
+
+            if (totalCats > 1) {
+                html += `
+                    <div class="progress-bar-container">
+                        <div class="progress-label">
+                            <span>Progress</span>
+                            <span class="count">${doneCats} / ${totalCats} completed</span>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill ${isAllDone ? 'complete' : ''}" style="width: ${progressPct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            for (const cat of config.categories) {
+                const isOpen = categoryStatus[cat.id] === 'open';
+                const hasVoted = Array.isArray(votedCategories[cat.id]);
+                const isChanging = changingCategories[cat.id];
+
+                if (!isOpen && !hasVoted) continue;
+
+                html += `<div class="category-section ${hasVoted && !isChanging ? 'voted' : ''}" id="cat-${cat.id}">`;
+                if (cat.title) {
+                    html += `<div class="category-title">${cat.title}`;
+                    if (hasVoted && !isChanging) {
+                        html += ` <span class="voted-check">✓</span>`;
+                    }
+                    html += `</div>`;
+                }
+
+                if (hasVoted && !isChanging) {
+                    // Show ranking summary
+                    html += renderRankingSummary(cat, votedCategories[cat.id]);
+                    if (isOpen) {
+                        html += `<button class="change-btn" onclick="startChangeVote('${cat.id}')">✏️ Change Ranking</button>`;
+                    } else {
+                        html += `<div class="locked-message">🔒 Voting closed — your ranking is locked in</div>`;
+                    }
+                } else if (isOpen) {
+                    // Show ranking interface - drag to reorder
+                    let ranking = currentRankings[cat.id];
+                    if (!ranking) {
+                        // Randomize initial order to avoid position bias
+                        ranking = shuffleArray(cat.candidates.map(c => c.id));
+                        currentRankings[cat.id] = ranking;
+                    }
+                    html += `<p class="ranking-instructions">Drag <strong>⠿</strong> to reorder</p>`;
+                    html += `<div class="rank-label top-label">#1 ↑ Favourite</div>`;
+                    html += `<div class="drag-list" id="draglist-${cat.id}">`;
+                    for (let i = 0; i < ranking.length; i++) {
+                        const cand = cat.candidates.find(c => c.id === ranking[i]);
+                        const photoHtml = cand && cand.image
+                            ? `<img class="candidate-photo" src="${cand.image}" alt="" onclick="openPhoto(event, '${cand.image}', '${cand.label}')" onerror="this.outerHTML='<span class=\\'candidate-photo-placeholder\\'>👤</span>'">`
+                            : `<span class="candidate-photo-placeholder">👤</span>`;
+                        const rankClass = i < 3 ? `rank-${i + 1}` : 'rank-other';
+
+                        html += `
+                            <div class="candidate ranked" data-category="${cat.id}" data-id="${ranking[i]}">
+                                <div class="drag-handle">⠿</div>
+                                <span class="rank-number ${rankClass}">${i + 1}</span>
+                                ${photoHtml}
+                                <span class="candidate-label">${cand ? cand.label : ranking[i]}</span>
+                            </div>
+                        `;
+                    }
+                    html += `</div>`;
+                    html += `<div class="rank-label bottom-label">↓ #${ranking.length} Least Favourite</div>`;
+
+                    const isSubmitting = !!submittingCategories[cat.id];
+                    const btnLabel = isSubmitting ? 'Submitting…' : (isChanging ? 'Confirm Change' : 'Submit Ranking');
+                    html += `<button class="vote-btn" id="btn-${cat.id}" onclick="submitRanking('${cat.id}')"${isSubmitting ? ' disabled' : ''}>${btnLabel}</button>`;
+
+                    if (isChanging) {
+                        html += `<button class="cancel-btn" onclick="cancelChange('${cat.id}')">Cancel</button>`;
+                    }
+                }
+
+                html += `</div>`;
+            }
+
+            contentEl.innerHTML = html;
+        }
+
+        function renderRankingSummary(cat, ranking) {
+            let html = '<div class="rank-label top-label">#1 ↑ Favourite</div>';
+            html += '<div class="ranking-summary">';
+
+            for (let i = 0; i < ranking.length; i++) {
+                const cand = cat.candidates.find(c => c.id === ranking[i]);
+                const photoHtml = cand && cand.image
+                    ? `<img class="candidate-photo" src="${cand.image}" alt="" onclick="openPhoto(event, '${cand.image}', '${cand.label}')" onerror="this.outerHTML='<span class=\\'candidate-photo-placeholder\\'>👤</span>'">`
+                    : `<span class="candidate-photo-placeholder">👤</span>`;
+                html += `
+                    <div class="candidate ranked" style="cursor: default; opacity: 0.85;">
+                        ${photoHtml}
+                        <span class="candidate-label">${cand ? cand.label : ranking[i]}</span>
+                    </div>
+                `;
+            }
+
+            html += '</div>';
+            html += `<div class="rank-label bottom-label">↓ #${ranking.length} Least Favourite</div>`;
+            return html;
+        }
+
+        function clearRanking(categoryId) {
+            currentRankings[categoryId] = [];
+            renderCategories();
+        }
+
+        // Photo lightbox
+        function openPhoto(e, src, name) {
+            e.stopPropagation();
+            e.preventDefault();
+
+            if (!src) return; // nothing to show
+            const safeName = name && name !== 'undefined' ? name : '';
+
+            const lightbox = document.createElement('div');
+            lightbox.className = 'photo-lightbox';
+            lightbox.innerHTML = `
+                <img src="${src}" alt="${safeName}">
+                <div class="lightbox-name">${safeName}</div>
+            `;
+            lightbox.onclick = () => {
+                lightbox.style.opacity = '0';
+                lightbox.style.transition = 'opacity 0.2s';
+                setTimeout(() => lightbox.remove(), 200);
+            };
+            document.body.appendChild(lightbox);
+        }
+
+        // Prevent long-press context menu on photos (iOS)
+        document.addEventListener('contextmenu', function(e) {
+            if (e.target.classList.contains('candidate-photo') || e.target.closest('.photo-lightbox')) {
+                e.preventDefault();
+            }
+        });
+
+        // Fisher-Yates shuffle
+        function shuffleArray(arr) {
+            const a = [...arr];
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
+
+        // --- Drag and Drop (transform-based, no DOM re-render during drag) ---
+        let draggableItem = null;
+        let dragCategory = null;
+        let pointerStartX = 0;
+        let pointerStartY = 0;
+        let itemsCache = []; // cached items for current drag
+        let itemHeight = 0;
+        let itemsGap = 10;
+
+        function initDragListeners() {
+            // Mouse
+            document.addEventListener('mousedown', dragStart);
+            document.addEventListener('mouseup', dragEnd);
+            // Touch
+            document.addEventListener('touchstart', dragStart, { passive: false });
+            document.addEventListener('touchend', dragEnd);
+        }
+
+        function dragStart(e) {
+            const isTouchEvent = e.type === 'touchstart';
+            const target = isTouchEvent ? e.touches[0].target : e.target;
+
+            // Only start drag from handle
+            const handle = target.closest('.drag-handle');
+            if (!handle) return;
+
+            const el = handle.closest('.candidate[data-id]');
+            if (!el) return;
+
+            const categoryId = el.dataset.category;
+            if (!categoryId) return;
+            if (votedCategories[categoryId] && !changingCategories[categoryId]) return;
+
+            e.preventDefault();
+
+            draggableItem = el;
+            dragCategory = categoryId;
+
+            const clientX = isTouchEvent ? e.touches[0].clientX : e.clientX;
+            const clientY = isTouchEvent ? e.touches[0].clientY : e.clientY;
+            pointerStartX = clientX;
+            pointerStartY = clientY;
+
+            // Cache items and measurements
+            const list = el.parentElement;
+            itemsCache = Array.from(list.querySelectorAll('.candidate[data-id]'));
+            if (itemsCache.length > 0) {
+                const firstRect = itemsCache[0].getBoundingClientRect();
+                itemHeight = firstRect.height;
+                if (itemsCache.length > 1) {
+                    const secondRect = itemsCache[1].getBoundingClientRect();
+                    itemsGap = secondRect.top - firstRect.bottom;
+                }
+            }
+
+            // Set initial states: mark items above/below
+            const draggableIdx = itemsCache.indexOf(draggableItem);
+            itemsCache.forEach((item, i) => {
+                if (item === draggableItem) return;
+                if (i < draggableIdx) {
+                    item.dataset.isAbove = '';
+                } else {
+                    delete item.dataset.isAbove;
+                }
+                delete item.dataset.isToggled;
+                item.style.transition = 'transform 0.2s ease';
+            });
+
+            // Style draggable
+            draggableItem.classList.add('dragging');
+            draggableItem.style.transition = 'none';
+            draggableItem.style.zIndex = '100';
+
+            // Disable page scroll
+            document.body.style.overflow = 'hidden';
+            document.body.style.touchAction = 'none';
+            document.body.style.userSelect = 'none';
+
+            // Add move listeners
+            document.addEventListener('mousemove', drag);
+            document.addEventListener('touchmove', drag, { passive: false });
+        }
+
+        function drag(e) {
+            if (!draggableItem) return;
+            e.preventDefault();
+
+            const isTouchEvent = e.type === 'touchmove';
+            const clientX = isTouchEvent ? e.touches[0].clientX : e.clientX;
+            const clientY = isTouchEvent ? e.touches[0].clientY : e.clientY;
+
+            const offsetX = clientX - pointerStartX;
+            const offsetY = clientY - pointerStartY;
+
+            // Move draggable item with transform
+            draggableItem.style.transform = `translate(${offsetX}px, ${offsetY}px)`;
+
+            // Update idle items position
+            updateIdleItemsStateAndPosition();
+        }
+
+        function updateIdleItemsStateAndPosition() {
+            const draggableRect = draggableItem.getBoundingClientRect();
+            const draggableMidY = draggableRect.top + draggableRect.height / 2;
+
+            // Update toggled state
+            itemsCache.forEach((item) => {
+                if (item === draggableItem) return;
+
+                const itemRect = item.getBoundingClientRect();
+                const itemMidY = itemRect.top + itemRect.height / 2;
+
+                if (item.hasAttribute('data-is-above')) {
+                    // Item originally above: toggle if draggable is now above it
+                    if (draggableMidY <= itemMidY) {
+                        item.dataset.isToggled = '';
+                    } else {
+                        delete item.dataset.isToggled;
+                    }
+                } else {
+                    // Item originally below: toggle if draggable is now below it
+                    if (draggableMidY >= itemMidY) {
+                        item.dataset.isToggled = '';
+                    } else {
+                        delete item.dataset.isToggled;
+                    }
+                }
+            });
+
+            // Update positions with transform
+            itemsCache.forEach((item) => {
+                if (item === draggableItem) return;
+
+                if (item.hasAttribute('data-is-toggled')) {
+                    const direction = item.hasAttribute('data-is-above') ? 1 : -1;
+                    item.style.transform = `translateY(${direction * (itemHeight + itemsGap)}px)`;
+                } else {
+                    item.style.transform = '';
+                }
+            });
+        }
+
+        function dragEnd(e) {
+            if (!draggableItem) return;
+
+            // Calculate new order
+            applyNewOrder();
+
+            // Cleanup
+            itemsCache.forEach((item) => {
+                delete item.dataset.isAbove;
+                delete item.dataset.isToggled;
+                item.style.transform = '';
+                item.style.transition = '';
+            });
+
+            draggableItem.classList.remove('dragging');
+            draggableItem.style.transform = '';
+            draggableItem.style.transition = '';
+            draggableItem.style.zIndex = '';
+
+            // Re-enable page scroll
+            document.body.style.overflow = '';
+            document.body.style.touchAction = '';
+            document.body.style.userSelect = '';
+
+            // Remove move listeners
+            document.removeEventListener('mousemove', drag);
+            document.removeEventListener('touchmove', drag);
+
+            draggableItem = null;
+            dragCategory = null;
+            itemsCache = [];
+        }
+
+        function applyNewOrder() {
+            const ranking = currentRankings[dragCategory];
+            if (!ranking) return;
+
+            const draggedId = draggableItem.dataset.id;
+            const originalIdx = ranking.indexOf(draggedId);
+
+            // Build new order based on toggled states
+            const reorderedItems = new Array(itemsCache.length);
+
+            itemsCache.forEach((item, index) => {
+                if (item === draggableItem) return;
+
+                if (!item.hasAttribute('data-is-toggled')) {
+                    reorderedItems[index] = item;
+                } else {
+                    const newIndex = item.hasAttribute('data-is-above') ? index + 1 : index - 1;
+                    reorderedItems[newIndex] = item;
+                }
+            });
+
+            // Fill the empty slot with draggable item
+            for (let i = 0; i < reorderedItems.length; i++) {
+                if (typeof reorderedItems[i] === 'undefined') {
+                    reorderedItems[i] = draggableItem;
+                    break;
+                }
+            }
+
+            // Update the ranking array and DOM
+            const newRanking = reorderedItems.map(item => item.dataset.id);
+            currentRankings[dragCategory] = newRanking;
+
+            // Move elements in DOM to match new order
+            const list = draggableItem.parentElement;
+            reorderedItems.forEach(item => {
+                list.appendChild(item);
+            });
+
+            // Update rank numbers to reflect new positions
+            updateRankNumbers(list);
+        }
+
+        function updateRankNumbers(list) {
+            const items = list.querySelectorAll('.candidate[data-id]');
+            items.forEach((item, i) => {
+                const rankEl = item.querySelector('.rank-number');
+                if (rankEl) {
+                    rankEl.textContent = i + 1;
+                    rankEl.className = 'rank-number ' + (i < 3 ? `rank-${i + 1}` : 'rank-other');
+                }
+            });
+        }
+
+        initDragListeners();
+
+        function startChangeVote(categoryId) {
+            changingCategories[categoryId] = true;
+            currentRankings[categoryId] = [...(votedCategories[categoryId] || [])];
+            renderCategories();
+        }
+
+        function cancelChange(categoryId) {
+            delete changingCategories[categoryId];
+            delete currentRankings[categoryId];
+            renderCategories();
+        }
+
+        async function submitRanking(categoryId) {
+            const ranking = currentRankings[categoryId];
+            const cat = config.categories.find(c => c.id === categoryId);
+            if (!ranking || !cat || ranking.length !== cat.candidates.length) {
+                alert('Please arrange all candidates before submitting.');
+                return;
+            }
+
+            // In-flight guard: ignore a second click while a submit for this
+            // category is already running. Prevents double-count on rapid taps.
+            if (submittingCategories[categoryId]) {
+                return;
+            }
+            submittingCategories[categoryId] = true;
+
+            // Remove the Submit button from the DOM entirely so there is nothing
+            // left to click a second time. Replace it with a static, non-clickable
+            // "Submitting…" indicator for feedback. This is the primary guard
+            // against double submits; the in-flight flag and backend lock are backups.
+            const btn = document.getElementById(`btn-${categoryId}`);
+            if (btn) {
+                const indicator = document.createElement('div');
+                indicator.className = 'vote-btn';
+                indicator.style.opacity = '0.6';
+                indicator.style.pointerEvents = 'none';
+                indicator.style.textAlign = 'center';
+                indicator.textContent = 'Submitting…';
+                btn.replaceWith(indicator);
+            }
+
+            try {
+                // Fresh status check before submitting to avoid stale state
+                await refreshStatus();
+                if (categoryStatus[categoryId] !== 'open') {
+                    delete changingCategories[categoryId];
+                    return;
+                }
+
+                const response = await fetch('/api/vote', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ category: categoryId, ranking })
+                });
+                const data = await response.json();
+
+                if (response.status === 403) {
+                    delete changingCategories[categoryId];
+                    await refreshStatus();
+                    return;
+                }
+
+                if (data.success) {
+                    votedCategories[categoryId] = ranking;
+                    delete changingCategories[categoryId];
+                    delete currentRankings[categoryId];
+                    showSuccessAnimation();
+                } else {
+                    // Server responded but did not confirm success (e.g. 400/500).
+                    alert(data && data.error ? data.error : 'Could not submit your ranking. Please try again.');
+                }
+            } catch (error) {
+                alert('Failed to submit ranking. Please try again.');
+            } finally {
+                // Clear the in-flight flag FIRST, then re-render once. This gives a
+                // single, consistent final paint: the button is either gone (voted)
+                // or re-enabled (failure) — never re-enabled mid-submit.
+                delete submittingCategories[categoryId];
+                renderCategories();
+            }
+        }
+
+        async function refreshStatus() {
+            try {
+                const res = await fetch('/api/status');
+                const data = await res.json();
+                categoryStatus = data.categories || {};
+            } catch (e) {}
+        }
+
+        function showSuccessAnimation() {
+            const overlay = document.createElement('div');
+            overlay.className = 'success-overlay';
+            overlay.innerHTML = `
+                <div class="success-content">
+                    <div class="checkmark">✅</div>
+                    <div class="msg">Ranking Submitted!</div>
+                </div>
+            `;
+            document.body.appendChild(overlay);
+
+            setTimeout(() => {
+                overlay.style.opacity = '0';
+                overlay.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => overlay.remove(), 300);
+            }, 5000);
+        }
+
+        async function refreshConfig() {
+            try {
+                const res = await fetch('/api/config');
+                const data = await res.json();
+                if (data && data.categories) {
+                    config = data;
+                }
+            } catch (e) {}
+        }
+
+        // Auto-refresh status and config every 3 seconds.
+        // Skip entirely while a submit is in flight so the periodic re-render
+        // cannot repaint (and momentarily re-enable) the Submit button between
+        // the request completing and the success state being committed.
+        setInterval(async () => {
+            if (Object.keys(submittingCategories).length > 0) return;
+            await refreshStatus();
+            await refreshConfig();
+            if (Object.keys(submittingCategories).length > 0) return;
+            renderCategories();
+        }, 3000);
+
+        init();
+    </script>
+</body>
+</html>

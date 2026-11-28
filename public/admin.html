@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Best Dressed Vote</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Righteous&family=Poppins:wght@400;600;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 30px 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.97);
+            border-radius: 20px;
+            padding: 36px 32px;
+            max-width: 650px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        }
+
+        h1 {
+            font-family: 'Righteous', cursive;
+            text-align: center;
+            font-size: 1.7rem;
+            background: linear-gradient(135deg, #ff0080, #7928ca);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 4px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #888;
+            margin-bottom: 24px;
+            font-size: 0.9rem;
+        }
+
+        .live-badge {
+            display: inline-block;
+            background: #28a745;
+            color: white;
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 10px;
+            margin-left: 6px;
+            vertical-align: middle;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        /* Legacy placeholder */
+
+        /* Per-category control cards */
+        .category-control {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 18px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s;
+        }
+
+        .category-control.is-open {
+            border-color: #28a745;
+            background: #f0fff4;
+        }
+
+        .category-control.is-closed {
+            border-color: #e9ecef;
+            background: #f8f9fa;
+        }
+
+        .category-control-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .category-control-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #333;
+        }
+
+        .category-control-status {
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .category-control-status.open {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .category-control-status.closed {
+            background: #f0f0f0;
+            color: #666;
+        }
+
+        .toggle-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .toggle-btn.open-btn {
+            background: #28a745;
+            color: white;
+        }
+
+        .toggle-btn.open-btn:hover { background: #218838; }
+
+        .toggle-btn.close-btn {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .toggle-btn.close-btn:hover { background: #e0a800; }
+
+        .toggle-btn.end-btn {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .toggle-btn.end-btn:hover { background: #c0392b; }
+
+        .category-control.is-ended {
+            border-color: #e74c3c;
+            background: #fff5f5;
+        }
+
+        .category-control-status.ended {
+            background: #fde8e8;
+            color: #e74c3c;
+        }
+
+        .category-control.is-preview {
+            border-color: #8e44ad;
+            background: #f8f0ff;
+        }
+
+        .category-control-status.preview {
+            background: #f0e6ff;
+            color: #8e44ad;
+        }
+
+        .toggle-btn.preview-btn {
+            background: #8e44ad;
+            color: white;
+        }
+
+        .toggle-btn.preview-btn:hover { background: #7d3c98; }
+
+        .controls-header {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Sections */
+        .section {
+            border-top: 1px solid #e9ecef;
+            padding-top: 20px;
+            margin-top: 20px;
+        }
+
+        .section-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 14px;
+        }
+
+        /* Config editor */
+        .field-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .text-input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-family: 'Poppins', sans-serif;
+            margin-bottom: 14px;
+            transition: border-color 0.2s;
+        }
+
+        .text-input:focus { outline: none; border-color: #7928ca; }
+
+        .category-editor {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 14px;
+        }
+
+        .category-editor-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .category-editor-header input {
+            flex: 1;
+        }
+
+        .candidate-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 6px;
+            align-items: center;
+        }
+
+        .candidate-row input { flex: 1; }
+
+        .remove-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            width: 30px;
+            height: 34px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background 0.2s;
+        }
+
+        .remove-btn:hover { background: #c0392b; }
+
+        .add-btn {
+            padding: 7px 14px;
+            background: transparent;
+            border: 2px dashed #ccc;
+            border-radius: 8px;
+            color: #666;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+            margin-top: 4px;
+        }
+
+        .add-btn:hover { border-color: #7928ca; color: #7928ca; }
+
+        .candidate-image-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 6px;
+            align-items: center;
+            padding-left: 38px;
+        }
+
+        .candidate-image-row input[type="file"] {
+            flex: 1;
+            font-size: 0.75rem;
+        }
+
+        .candidate-image-row .image-label {
+            font-size: 0.7rem;
+            color: #888;
+            white-space: nowrap;
+        }
+
+        .candidate-image-preview {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #e9ecef;
+            flex-shrink: 0;
+            display: none;
+        }
+
+        .candidate-image-preview.visible {
+            display: block;
+        }
+
+        .upload-status {
+            font-size: 0.7rem;
+            color: #888;
+            white-space: nowrap;
+        }
+
+        .upload-status.success {
+            color: #28a745;
+        }
+
+        .upload-status.error {
+            color: #e74c3c;
+        }
+
+        .upload-status.uploading {
+            color: #7928ca;
+        }
+
+        .save-btn {
+            width: 100%;
+            padding: 13px;
+            background: linear-gradient(135deg, #7928ca 0%, #ff0080 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 14px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .save-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(121, 40, 202, 0.35);
+        }
+
+        .save-msg {
+            text-align: center;
+            margin-top: 8px;
+            font-size: 0.85rem;
+            color: #28a745;
+            min-height: 20px;
+        }
+
+        .save-msg.error { color: #e74c3c; }
+
+        /* Results */
+        .category-results {
+            margin-bottom: 24px;
+        }
+
+        .category-results-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #444;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .champion-badge {
+            background: linear-gradient(135deg, #f7c948, #ff6b35);
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 10px;
+            letter-spacing: 0.5px;
+        }
+
+        .result-item {
+            margin-bottom: 12px;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 4px;
+            font-size: 0.9rem;
+            color: #444;
+        }
+
+        .result-header .candidate-name {
+            font-weight: 500;
+        }
+
+        .result-header .candidate-name.is-champion {
+            font-weight: 700;
+            color: #7928ca;
+        }
+
+        .result-bar-bg {
+            background: #e9ecef;
+            border-radius: 8px;
+            height: 24px;
+            overflow: hidden;
+        }
+
+        .result-bar {
+            height: 100%;
+            border-radius: 8px;
+            transition: width 0.8s ease;
+            min-width: 0;
+        }
+
+        .result-bar.champion {
+            background: linear-gradient(135deg, #f7c948, #ff6b35);
+        }
+
+        .result-bar.normal {
+            background: linear-gradient(135deg, #7928ca, #ff0080);
+            opacity: 0.6;
+        }
+
+        .category-total {
+            text-align: right;
+            font-size: 0.8rem;
+            color: #888;
+            margin-top: 6px;
+        }
+
+        .no-votes {
+            color: #aaa;
+            font-size: 0.85rem;
+            font-style: italic;
+        }
+
+        .reset-btn {
+            display: block;
+            margin: 20px auto 0;
+            padding: 10px 24px;
+            background: transparent;
+            color: #e74c3c;
+            border: 2px solid #e74c3c;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .reset-btn:hover { background: #e74c3c; color: white; }
+
+        .last-updated {
+            text-align: center;
+            color: #aaa;
+            font-size: 0.75rem;
+            margin-top: 12px;
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .container { padding: 24px 18px; }
+            h1 { font-size: 1.4rem; }
+            .category-editor { padding: 12px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 Admin Panel <span class="live-badge">LIVE</span></h1>
+        <p class="subtitle">Manage Ranking</p>
+
+        <!-- Per-Category Voting Controls -->
+        <div id="categoryControls">
+            <p style="text-align:center; color:#888; font-size:0.85rem;">Loading controls...</p>
+        </div>
+
+        <!-- Config Editor -->
+        <div class="section">
+            <p class="section-title">✏️ Edit Poll Configuration</p>
+
+            <p class="field-label">Event Title</p>
+            <input type="text" class="text-input" id="eventTitleInput" placeholder="Best Dressed Vote - Year-End Dinner 2026">
+
+            <p class="field-label">Theme</p>
+            <input type="text" class="text-input" id="themeInput" placeholder="70s / 80s / 90s">
+
+            <div id="categoriesContainer"></div>
+
+            <button class="add-btn" onclick="addCategory()" style="width:100%; margin-bottom:10px;">+ Add Category</button>
+
+            <button class="save-btn" onclick="savePhotosOnly()" style="background: linear-gradient(135deg, #2ecc71, #27ae60);">📷 Save Photos Only</button>
+            <button class="save-btn" onclick="saveConfig()">💾 Save Config & Reset Votes</button>
+            <p class="save-msg" id="saveMsg"></p>
+        </div>
+
+        <!-- Results -->
+        <div class="section">
+            <p class="section-title">🏆 Results</p>
+            <div id="results">
+                <p class="no-votes">Loading...</p>
+            </div>
+            <p class="last-updated" id="lastUpdated"></p>
+            <button class="reset-btn" onclick="resetPoll()">🗑️ Reset All Votes</button>
+        </div>
+    </div>
+
+    <script>
+        let currentConfig = null;
+
+        // --- Per-Category Status ---
+        let categoryStatus = {};
+
+        async function fetchStatus() {
+            try {
+                const res = await fetch('/api/status');
+                const data = await res.json();
+                categoryStatus = data.categories || {};
+                renderCategoryControls();
+            } catch (e) {}
+        }
+
+        function renderCategoryControls() {
+            if (!currentConfig || !currentConfig.categories) return;
+
+            const container = document.getElementById('categoryControls');
+            let html = '<p class="controls-header">🎛️ Voting Controls</p>';
+
+            for (const cat of currentConfig.categories) {
+                const status = categoryStatus[cat.id] || 'closed';
+                const isOpen = status === 'open';
+                const isEnded = status === 'ended';
+                const isClosed = status === 'closed';
+
+                let statusLabel, statusClass, buttons;
+
+                if (isOpen) {
+                    statusLabel = '● Open';
+                    statusClass = 'open';
+                    buttons = `
+                        <button class="toggle-btn close-btn" onclick="setCategoryStatus('${cat.id}', 'closed')">⏸ Pause</button>
+                        <button class="toggle-btn end-btn" onclick="setCategoryStatus('${cat.id}', 'ended')">⏹ End</button>
+                    `;
+                } else if (isEnded) {
+                    statusLabel = '⏹ Ended';
+                    statusClass = 'ended';
+                    buttons = `<button class="toggle-btn open-btn" onclick="setCategoryStatus('${cat.id}', 'open')">▶ Reopen</button>`;
+                } else if (status === 'preview') {
+                    statusLabel = '👁 Preview';
+                    statusClass = 'preview';
+                    buttons = `
+                        <button class="toggle-btn open-btn" onclick="setCategoryStatus('${cat.id}', 'open')">▶ Open</button>
+                        <button class="toggle-btn close-btn" onclick="setCategoryStatus('${cat.id}', 'closed')">⏸ Pause</button>
+                    `;
+                } else {
+                    statusLabel = '○ Closed';
+                    statusClass = 'closed';
+                    buttons = `
+                        <button class="toggle-btn preview-btn" onclick="setCategoryStatus('${cat.id}', 'preview')">👁 Preview</button>
+                        <button class="toggle-btn open-btn" onclick="setCategoryStatus('${cat.id}', 'open')">▶ Open</button>
+                        <button class="toggle-btn end-btn" onclick="setCategoryStatus('${cat.id}', 'ended')">⏹ End</button>
+                    `;
+                }
+
+                html += `
+                    <div class="category-control is-${statusClass}">
+                        <div class="category-control-info">
+                            <span class="category-control-name">${cat.title}</span>
+                            <span class="category-control-status ${statusClass}">${statusLabel}</span>
+                        </div>
+                        <div style="display:flex; gap:6px;">
+                            ${buttons}
+                        </div>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = html;
+        }
+
+        async function setCategoryStatus(category, status) {
+            try {
+                const res = await fetch('/api/status', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ category, status })
+                });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    categoryStatus = data.categories;
+                    renderCategoryControls();
+                } else {
+                    alert('Failed to update category status (server error ' + res.status + '). Nothing was changed.');
+                }
+            } catch (e) {
+                alert('Failed to update category status.');
+            }
+        }
+
+        // --- Config Editor ---
+        async function fetchConfig() {
+            try {
+                const res = await fetch('/api/config');
+                currentConfig = await res.json();
+
+                // Handle old config format (had "question"+"options" instead of "categories")
+                if (!currentConfig.categories) {
+                    currentConfig = {
+                        eventTitle: currentConfig.eventTitle || 'Best Dressed Vote - Year-End Dinner 2026',
+                        theme: currentConfig.theme || '70s / 80s / 90s',
+                        categories: [
+                            { id: 'male', title: '👔 Male Best Dressed', candidates: [{ id: 'm1', label: 'Candidate 1' }, { id: 'm2', label: 'Candidate 2' }, { id: 'm3', label: 'Candidate 3' }] }
+                        ]
+                    };
+                }
+
+                renderConfigEditor();
+                renderCategoryControls();
+            } catch (e) {
+                console.error('fetchConfig error:', e);
+                document.getElementById('categoriesContainer').innerHTML = '<p style="color:#e74c3c;">Failed to load config</p>';
+            }
+        }
+
+        function renderConfigEditor() {
+            document.getElementById('eventTitleInput').value = currentConfig.eventTitle || '';
+            document.getElementById('themeInput').value = currentConfig.theme || '';
+
+            const container = document.getElementById('categoriesContainer');
+            container.innerHTML = '';
+
+            if (currentConfig.categories) {
+                for (const cat of currentConfig.categories) {
+                    addCategory(cat);
+                }
+            }
+        }
+
+        function addCategory(data = null) {
+            const container = document.getElementById('categoriesContainer');
+            const catDiv = document.createElement('div');
+            catDiv.className = 'category-editor';
+
+            const catId = data ? data.id : `cat_${Date.now()}`;
+            const catTitle = data ? data.title : '';
+            const candidates = data ? data.candidates : [{ id: '', label: '' }, { id: '', label: '' }];
+
+            let candidatesHtml = '';
+            for (const cand of candidates) {
+                const imageUrl = cand.image || '';
+                const previewClass = imageUrl ? 'candidate-image-preview visible' : 'candidate-image-preview';
+                const statusText = imageUrl ? '✓ Uploaded' : '';
+                const statusClass = imageUrl ? 'upload-status success' : 'upload-status';
+                candidatesHtml += `
+                    <div class="candidate-row">
+                        <input type="text" class="text-input" style="margin-bottom:0" placeholder="Group name" value="${cand.label}">
+                        <button class="remove-btn" onclick="this.closest('.candidate-row').nextElementSibling && this.closest('.candidate-row').nextElementSibling.classList.contains('candidate-image-row') ? (this.closest('.candidate-row').nextElementSibling.remove(), this.parentElement.remove()) : this.parentElement.remove()" title="Remove">×</button>
+                    </div>
+                    <div class="candidate-image-row" data-image-url="${imageUrl}">
+                        <span class="image-label">📷</span>
+                        <input type="file" accept="image/*" onchange="handleImageUpload(this)">
+                        <span class="${statusClass}">${statusText}</span>
+                        <img class="${previewClass}" src="${imageUrl}" alt="" onerror="this.classList.remove('visible')">
+                    </div>
+                `;
+            }
+
+            catDiv.innerHTML = `
+                <div class="category-editor-header">
+                    <input type="text" class="text-input" style="margin-bottom:0" placeholder="Category title (optional)" value="${catTitle}" data-cat-id="${catId}">
+                    <button class="remove-btn" onclick="this.closest('.category-editor').remove()" title="Remove category">×</button>
+                </div>
+                <div class="candidates-list">
+                    ${candidatesHtml}
+                </div>
+                <button class="add-btn" onclick="addCandidateRow(this)">+ Add group</button>
+            `;
+
+            container.appendChild(catDiv);
+        }
+
+        function addCandidateRow(btn) {
+            const list = btn.previousElementSibling;
+            const row = document.createElement('div');
+            row.className = 'candidate-row';
+            row.innerHTML = `
+                <input type="text" class="text-input" style="margin-bottom:0" placeholder="Group name" value="">
+                <button class="remove-btn" onclick="this.closest('.candidate-row').nextElementSibling && this.closest('.candidate-row').nextElementSibling.classList.contains('candidate-image-row') ? (this.closest('.candidate-row').nextElementSibling.remove(), this.parentElement.remove()) : this.parentElement.remove()" title="Remove">×</button>
+            `;
+            list.appendChild(row);
+
+            const imageRow = document.createElement('div');
+            imageRow.className = 'candidate-image-row';
+            imageRow.dataset.imageUrl = '';
+            imageRow.innerHTML = `
+                <span class="image-label">📷</span>
+                <input type="file" accept="image/*" onchange="handleImageUpload(this)">
+                <span class="upload-status"></span>
+                <img class="candidate-image-preview" src="" alt="" onerror="this.classList.remove('visible')">
+            `;
+            list.appendChild(imageRow);
+        }
+
+        async function handleImageUpload(input) {
+            const file = input.files[0];
+            if (!file) return;
+
+            const imageRow = input.closest('.candidate-image-row');
+            const statusEl = imageRow.querySelector('.upload-status');
+            const previewImg = imageRow.querySelector('.candidate-image-preview');
+
+            statusEl.textContent = '⏳ Uploading...';
+            statusEl.className = 'upload-status uploading';
+
+            try {
+                // Convert file to base64
+                const base64 = await fileToBase64(file);
+
+                const res = await fetch('/api/upload', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        filename: file.name,
+                        data: base64,
+                        contentType: file.type || 'image/jpeg',
+                    }),
+                });
+
+                if (!res.ok) {
+                    const err = await res.json();
+                    throw new Error(err.error || 'Upload failed');
+                }
+
+                const result = await res.json();
+                imageRow.dataset.imageUrl = result.url;
+                previewImg.src = result.url;
+                previewImg.classList.add('visible');
+                statusEl.textContent = '✓ Uploaded';
+                statusEl.className = 'upload-status success';
+            } catch (error) {
+                console.error('Upload error:', error);
+                statusEl.textContent = '✗ ' + error.message;
+                statusEl.className = 'upload-status error';
+            }
+        }
+
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    // Remove the data:...;base64, prefix
+                    const base64 = reader.result.split(',')[1];
+                    resolve(base64);
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function savePhotosOnly() {
+            // Update images in the current config without resetting votes
+            if (!currentConfig || !currentConfig.categories) {
+                showSaveMsg('No config loaded yet.', true);
+                return;
+            }
+
+            const categoryEditors = document.querySelectorAll('.category-editor');
+            const updatedConfig = JSON.parse(JSON.stringify(currentConfig));
+
+            let catIdx = 0;
+            for (const catDiv of categoryEditors) {
+                if (catIdx >= updatedConfig.categories.length) break;
+                const imageRows = catDiv.querySelectorAll('.candidates-list .candidate-image-row');
+                let candIdx = 0;
+                for (const row of imageRows) {
+                    if (candIdx >= updatedConfig.categories[catIdx].candidates.length) break;
+                    const imageUrl = row.dataset.imageUrl || '';
+                    if (imageUrl) {
+                        updatedConfig.categories[catIdx].candidates[candIdx].image = imageUrl;
+                    }
+                    candIdx++;
+                }
+                catIdx++;
+            }
+
+            try {
+                // Save config directly via Redis (same endpoint but we trick it by keeping same structure)
+                const res = await fetch('/api/config', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ...updatedConfig, photosOnly: true })
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    currentConfig = data.config;
+                    showSaveMsg('✓ Photos saved! Votes preserved.');
+                } else {
+                    showSaveMsg(data.error || 'Failed to save photos.', true);
+                }
+            } catch (e) {
+                showSaveMsg('Network error.', true);
+            }
+        }
+
+        async function saveConfig() {
+            const eventTitle = document.getElementById('eventTitleInput').value.trim();
+            const theme = document.getElementById('themeInput').value.trim();
+
+            if (!eventTitle) {
+                showSaveMsg('Event title is required.', true);
+                return;
+            }
+
+            const categoryEditors = document.querySelectorAll('.category-editor');
+            const categories = [];
+
+            for (const catDiv of categoryEditors) {
+                const titleInput = catDiv.querySelector('.category-editor-header input');
+                const title = titleInput.value.trim();
+                const catId = titleInput.dataset.catId || title.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || `cat_${Date.now()}`;
+
+                const candidateInputs = catDiv.querySelectorAll('.candidates-list .candidate-row input');
+                const imageRows = catDiv.querySelectorAll('.candidates-list .candidate-image-row');
+                const candidates = [];
+
+                let candIdx = 0;
+                for (const input of candidateInputs) {
+                    const label = input.value.trim();
+                    if (label) {
+                        const id = label.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+                        const image = imageRows[candIdx] ? (imageRows[candIdx].dataset.imageUrl || '') : '';
+                        const candidate = { id, label };
+                        if (image) candidate.image = image;
+                        candidates.push(candidate);
+                    }
+                    candIdx++;
+                }
+
+                if (candidates.length < 2) {
+                    showSaveMsg(`Category needs at least 2 groups.`, true);
+                    return;
+                }
+
+                // Use a clean id for the category
+                const cleanId = catId || `cat_${Date.now()}`;
+                categories.push({ id: cleanId, title, candidates });
+            }
+
+            if (categories.length < 1) {
+                showSaveMsg('At least 1 category is required.', true);
+                return;
+            }
+
+            if (!confirm('Saving will reset all current votes. Continue?')) return;
+
+            try {
+                const res = await fetch('/api/config', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ eventTitle, theme, categories })
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    currentConfig = data.config;
+                    showSaveMsg('✓ Saved! Votes have been reset.', false);
+                    fetchResults();
+                } else {
+                    showSaveMsg(data.error || 'Failed to save.', true);
+                }
+            } catch (e) {
+                showSaveMsg('Failed to save config.', true);
+            }
+        }
+
+        function showSaveMsg(msg, isError) {
+            const el = document.getElementById('saveMsg');
+            el.textContent = msg;
+            el.className = isError ? 'save-msg error' : 'save-msg';
+            setTimeout(() => { el.textContent = ''; }, 5000);
+        }
+
+        // --- Results ---
+        async function fetchResults() {
+            try {
+                const res = await fetch('/api/votes');
+                const data = await res.json();
+                renderResults(data.votes, data.champions, data.meta);
+            } catch (e) {
+                document.getElementById('results').innerHTML = '<p style="color:#e74c3c;">Failed to load results</p>';
+            }
+        }
+
+        function renderResults(votes, champions, meta) {
+            if (!currentConfig || !currentConfig.categories) {
+                document.getElementById('results').innerHTML = '<p class="no-votes">No config loaded.</p>';
+                return;
+            }
+
+            const appearances = (meta && meta.appearances) || {};
+            let html = '';
+
+            for (const cat of currentConfig.categories) {
+                const catVotes = votes[cat.id] || {};
+                const champion = champions[cat.id] || null;
+                const totalPoints = Object.values(catVotes).reduce((s, v) => s + v, 0);
+
+                // Calculate total voters from points (same method as live screen)
+                const numCands = cat.candidates.length;
+                let sumPerVoter = 0;
+                if (numCands >= 3) {
+                    const pointsArr = [numCands * 2, numCands];
+                    for (let i = 2; i < numCands; i++) pointsArr.push(Math.max(numCands - i, 1));
+                    sumPerVoter = pointsArr.reduce((a, b) => a + b, 0);
+                } else {
+                    sumPerVoter = numCands * 2;
+                }
+                const totalVoters = sumPerVoter > 0 ? Math.round(totalPoints / sumPerVoter) : 0;
+
+                html += `<div class="category-results">`;
+                html += `<div class="category-results-title">${cat.title}`;
+                if (champion && totalPoints > 0) {
+                    const champLabel = cat.candidates.find(c => c.id === champion);
+                    html += ` <span class="champion-badge">👑 ${champLabel ? champLabel.label : champion}</span>`;
+                }
+                html += `</div>`;
+                html += `<p style="font-size:0.8rem; color:#888; margin: 4px 0 10px 0;">👥 Total voters: <strong style="color:#333;">${totalVoters}</strong></p>`;
+
+                if (totalPoints === 0) {
+                    html += `<p class="no-votes">No rankings yet</p>`;
+                } else {
+                    // Sort by points descending
+                    const sorted = cat.candidates
+                        .map(c => ({ ...c, points: catVotes[c.id] || 0 }))
+                        .sort((a, b) => b.points - a.points);
+
+                    const maxPoints = sorted[0].points;
+
+                    for (const cand of sorted) {
+                        const pct = maxPoints > 0 ? Math.round((cand.points / maxPoints) * 100) : 0;
+                        const isChamp = cand.id === champion;
+                        html += `
+                            <div class="result-item">
+                                <div class="result-header">
+                                    <span class="candidate-name ${isChamp ? 'is-champion' : ''}">${isChamp ? '👑 ' : ''}${cand.label}</span>
+                                    <span>${cand.points} pts</span>
+                                </div>
+                                <div class="result-bar-bg">
+                                    <div class="result-bar ${isChamp ? 'champion' : 'normal'}" style="width: ${pct}%"></div>
+                                </div>
+                            </div>
+                        `;
+                    }
+                    html += `<p class="category-total">Total: ${totalPoints} points</p>`;
+                }
+
+                html += `</div>`;
+            }
+
+            document.getElementById('results').innerHTML = html;
+            document.getElementById('lastUpdated').textContent = 'Last updated: ' + new Date().toLocaleTimeString();
+        }
+
+        async function resetPoll() {
+            if (!confirm('Reset all votes to zero? This cannot be undone.')) return;
+
+            try {
+                const res = await fetch('/api/reset', { method: 'POST' });
+                const data = await res.json();
+                if (data.success) {
+                    fetchResults();
+                }
+            } catch (e) {
+                alert('Failed to reset votes.');
+            }
+        }
+
+        // --- Init ---
+        async function initAdmin() {
+            await fetchConfig();
+            await fetchStatus();
+            await fetchResults();
+        }
+
+        initAdmin();
+
+        // Auto-refresh results every 3 seconds
+        setInterval(() => {
+            fetchStatus();
+            fetchResults();
+        }, 3000);
+    </script>
+</body>
+</html>

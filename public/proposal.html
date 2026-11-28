@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proposal: The Era Mosaic - Best Dress Voting Tool</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            line-height: 1.7;
+            color: #1a1a2e;
+            background: #f8f9fc;
+        }
+
+        .page {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        /* Cover */
+        .cover {
+            background: linear-gradient(135deg, #1a0533 0%, #2d1b69 50%, #1a0533 100%);
+            padding: 28px 60px;
+            text-align: center;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cover::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at 30% 70%, rgba(255,0,128,0.2) 0%, transparent 50%),
+                        radial-gradient(circle at 70% 30%, rgba(0,255,255,0.15) 0%, transparent 50%);
+        }
+
+        .cover * { position: relative; }
+        .cover .org { font-size: 0.85rem; letter-spacing: 4px; text-transform: uppercase; opacity: 0.7; margin-bottom: 12px; }
+        .cover h1 { font-size: 3rem; font-weight: 800; background: linear-gradient(135deg, #f7c948, #ff6b35, #ff0080); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 8px; }
+        .cover .subtitle { font-size: 1.1rem; opacity: 0.8; margin-bottom: 6px; }
+        .cover .badge { display: inline-block; background: linear-gradient(135deg, #ff6b35, #f7c948); padding: 6px 20px; border-radius: 20px; font-weight: 700; font-size: 0.85rem; letter-spacing: 2px; margin: 16px 0; }
+        .cover .meta { margin-top: 30px; font-size: 0.8rem; opacity: 0.6; }
+
+        /* Content */
+        .content { padding: 50px 60px; }
+
+        h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1a0533;
+            margin: 40px 0 16px 0;
+            padding-bottom: 8px;
+            border-bottom: 3px solid #f7c948;
+            display: inline-block;
+        }
+
+        h3 { font-size: 1.15rem; font-weight: 600; color: #2d1b69; margin: 24px 0 10px 0; }
+
+        p { margin-bottom: 14px; color: #333; }
+
+        ul, ol { margin: 10px 0 16px 24px; color: #444; }
+        li { margin-bottom: 6px; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0;
+            font-size: 0.9rem;
+        }
+
+        th {
+            background: #1a0533;
+            color: white;
+            padding: 10px 14px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 10px 14px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:nth-child(even) td { background: #f8f9fc; }
+
+        .highlight-box {
+            background: linear-gradient(135deg, #f8f0ff, #fff5f5);
+            border-left: 4px solid #7928ca;
+            padding: 20px 24px;
+            margin: 20px 0;
+            border-radius: 0 10px 10px 0;
+        }
+
+        .highlight-box strong { color: #7928ca; }
+
+        .cost-box {
+            background: #e8faf0;
+            border-left: 4px solid #28a745;
+            padding: 20px 24px;
+            margin: 20px 0;
+            border-radius: 0 10px 10px 0;
+            text-align: center;
+        }
+
+        .cost-box .amount { font-size: 2.5rem; font-weight: 800; color: #28a745; }
+
+        /* Screenshots */
+        .screenshots {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin: 20px 0;
+        }
+
+        .screenshot {
+            border: 1px solid #eee;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+        }
+
+        .screenshot img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            object-position: top;
+        }
+
+        .screenshot .label {
+            padding: 10px;
+            text-align: center;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #666;
+            background: #f8f9fc;
+        }
+
+        /* Stress test */
+        .stress-results {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin: 20px 0;
+        }
+
+        .stress-card {
+            background: #f8f9fc;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid #eee;
+        }
+
+        .stress-card .phase { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; color: #888; margin-bottom: 6px; }
+        .stress-card .number { font-size: 2rem; font-weight: 800; color: #28a745; }
+        .stress-card .detail { font-size: 0.8rem; color: #666; margin-top: 4px; }
+
+        .pass-badge {
+            display: inline-block;
+            background: #28a745;
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 12px;
+        }
+
+        .perf-bar {
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            margin: 6px 0;
+            overflow: hidden;
+        }
+
+        .perf-bar .fill {
+            height: 100%;
+            border-radius: 4px;
+            background: linear-gradient(90deg, #28a745, #20c997);
+        }
+
+        /* Flow diagram */
+        .flow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .flow-step {
+            background: #1a0533;
+            color: white;
+            padding: 12px 18px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .flow-arrow { font-size: 1.2rem; color: #7928ca; font-weight: 700; }
+
+        .url-box {
+            background: #f0f4ff;
+            border: 1px solid #d0d8f0;
+            border-radius: 10px;
+            padding: 14px 20px;
+            font-family: monospace;
+            font-size: 0.85rem;
+            color: #2d1b69;
+            margin: 6px 0;
+        }
+
+        @media print {
+            .page { box-shadow: none; }
+            .cover { padding: 50px 40px; }
+            .content { padding: 30px 40px; }
+            h2 { break-after: avoid; }
+            .stress-results, .screenshots { break-inside: avoid; }
+        }
+
+        @media (max-width: 700px) {
+            .cover { padding: 40px 24px; }
+            .cover h1 { font-size: 2rem; }
+            .content { padding: 30px 24px; }
+            .screenshots { grid-template-columns: 1fr; }
+            .stress-results { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <!-- COVER -->
+        <div class="cover">
+            <div class="org">IWPB GTCM</div>
+            <h1>The Era Mosaic</h1>
+            <div class="badge">70s / 80s / 90s</div>
+            <div class="subtitle">Best Dress Voting Tool — Proposal</div>
+            <p style="opacity:0.7; font-size:0.95rem;">Year End Dinner 2026</p>
+            <div class="meta">Prepared: August 2026 | Status: ✅ Built & Deployed</div>
+        </div>
+
+        <!-- CONTENT -->
+        <div class="content">
+
+            <!-- Executive Summary -->
+            <h2>1. Executive Summary</h2>
+            <p>This proposal presents a custom-built, real-time voting tool for the <strong>Best Dress</strong> award at the IWPB GTCM Year End Dinner 2026, themed <em>"The Era Mosaic"</em> (retro 70s/80s/90s).</p>
+            
+            <div class="highlight-box">
+                <strong>Key Highlights:</strong>
+                <ul>
+                    <li><strong>Mobile-first</strong> — voters participate instantly via QR code, no app download</li>
+                    <li><strong>Live results projection</strong> — animated leaderboard for the event's big screen</li>
+                    <li><strong>Retro-themed UI</strong> — matches the event's 70s/80s/90s branding</li>
+                    <li><strong>Zero cost</strong> — free-tier cloud infrastructure</li>
+                    <li><strong>Stress tested</strong> — handles 250+ concurrent voters with 100% success rate</li>
+                </ul>
+            </div>
+
+            <!-- Screenshots -->
+            <h2>2. Live Screens</h2>
+            <p>The tool consists of three screens, all themed to match the event branding:</p>
+
+            <table>
+                <tr><th>Screen</th><th>URL</th><th>Purpose</th></tr>
+                <tr><td>📱 Voter Screen</td><td><code>voting-tool-alpha.vercel.app</code></td><td>Mobile voting interface for attendees</td></tr>
+                <tr><td>📺 Live Results</td><td><code>voting-tool-alpha.vercel.app/live.html</code></td><td>Animated leaderboard for projector</td></tr>
+                <tr><td>⚙️ Admin Panel</td><td><code>voting-tool-alpha.vercel.app/admin.html</code></td><td>Configure, control voting, manage photos</td></tr>
+            </table>
+
+            <h3>Sample UI Previews</h3>
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin: 16px 0;">
+                <div style="border: 1px solid #ddd; border-radius: 10px; overflow: hidden;">
+                    <div style="background: #1a0533; color: white; padding: 6px 12px; font-size: 0.7rem; font-weight: 600; text-align: center;">📱 Voter Screen</div>
+                    <iframe src="https://voting-tool-alpha.vercel.app/" style="width: 100%; height: 400px; border: none; transform: scale(0.6); transform-origin: top left; width: 166%; height: 660px;" scrolling="no"></iframe>
+                </div>
+                <div style="border: 1px solid #ddd; border-radius: 10px; overflow: hidden;">
+                    <div style="background: #1a0533; color: white; padding: 6px 12px; font-size: 0.7rem; font-weight: 600; text-align: center;">📺 Live Results</div>
+                    <iframe src="https://voting-tool-alpha.vercel.app/live.html" style="width: 100%; height: 400px; border: none; transform: scale(0.6); transform-origin: top left; width: 166%; height: 660px;" scrolling="no"></iframe>
+                </div>
+                <div style="border: 1px solid #ddd; border-radius: 10px; overflow: hidden;">
+                    <div style="background: #1a0533; color: white; padding: 6px 12px; font-size: 0.7rem; font-weight: 600; text-align: center;">⚙️ Admin Panel</div>
+                    <iframe src="https://voting-tool-alpha.vercel.app/admin.html" style="width: 100%; height: 400px; border: none; transform: scale(0.6); transform-origin: top left; width: 166%; height: 660px;" scrolling="no"></iframe>
+                </div>
+            </div>
+
+            <!-- Features -->
+            <h2>3. Features Overview</h2>
+
+            <h3>📱 Voter Screen</h3>
+            <ul>
+                <li>Drag-to-rank voting (rank all candidates from favourite to least)</li>
+                <li>Candidate photos with tap-to-enlarge lightbox</li>
+                <li>Per-category voting (🤵 Male Best Dress, 💃 Female Best Dress)</li>
+                <li>Real-time voting status (open/closed/ended)</li>
+                <li>Photo protection — no save, share, or download on mobile</li>
+                <li>Randomized initial order to prevent position bias</li>
+            </ul>
+
+            <h3>📺 Live Results Screen</h3>
+            <ul>
+                <li>Real-time animated leaderboard (auto-refresh every 2 seconds)</li>
+                <li>Candidate photos with click-to-enlarge</li>
+                <li>Points-based scoring with comprehensive tie-breaker system</li>
+                <li>Category-by-category reveal when admin ends voting</li>
+            </ul>
+
+            <h3>⚙️ Admin Panel</h3>
+            <ul>
+                <li>Configure event title, theme, categories, and candidates</li>
+                <li>Upload candidate photos directly</li>
+                <li>Open/close voting per category independently</li>
+                <li>Save photos without resetting votes</li>
+                <li>View live results and reset votes</li>
+            </ul>
+
+            <!-- How It Works -->
+            <h2>4. How It Works</h2>
+
+            <h3>User Flow</h3>
+            <div class="flow">
+                <div class="flow-step">🔧 Admin<br>configures poll</div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step">📱 Attendees<br>scan QR code</div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step">✋ Voters drag<br>to rank</div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step">📺 Live results<br>on big screen</div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step">🏆 Winner<br>announced!</div>
+            </div>
+
+            <h3>Scoring System</h3>
+            <p>Ranked-choice voting with weighted points. Each voter ranks all candidates:</p>
+            <table>
+                <tr><th>Rank</th><th>Points (5 candidates)</th></tr>
+                <tr><td>1st (Favourite)</td><td>10 points</td></tr>
+                <tr><td>2nd</td><td>5 points</td></tr>
+                <tr><td>3rd</td><td>3 points</td></tr>
+                <tr><td>4th</td><td>2 points</td></tr>
+                <tr><td>5th (Least)</td><td>1 point</td></tr>
+            </table>
+
+            <h3>Scoring Example</h3>
+            <p><strong>Scenario:</strong> 3 voters rank 5 candidates (M1–M5):</p>
+
+            <table>
+                <tr><th>Rank</th><th>Voter A</th><th>Voter B</th><th>Voter C</th></tr>
+                <tr><td>1st (10 pts)</td><td>M3</td><td>M1</td><td>M1</td></tr>
+                <tr><td>2nd (5 pts)</td><td>M1</td><td>M3</td><td>M2</td></tr>
+                <tr><td>3rd (3 pts)</td><td>M2</td><td>M2</td><td>M3</td></tr>
+                <tr><td>4th (2 pts)</td><td>M4</td><td>M5</td><td>M4</td></tr>
+                <tr><td>5th (1 pt)</td><td>M5</td><td>M4</td><td>M5</td></tr>
+            </table>
+
+            <p><strong>Result Tally:</strong></p>
+            <table>
+                <tr><th>Candidate</th><th>Calculation</th><th>Total Points</th><th>1st Place Votes</th></tr>
+                <tr><td><strong>M1 🏆</strong></td><td>10 + 5 + 0 = from Voter B(10) + Voter A(5) + Voter C(10)</td><td><strong>25</strong></td><td>2</td></tr>
+                <tr><td>M3</td><td>Voter A(10) + Voter B(5) + Voter C(3)</td><td><strong>18</strong></td><td>1</td></tr>
+                <tr><td>M2</td><td>Voter A(3) + Voter B(3) + Voter C(5)</td><td><strong>11</strong></td><td>0</td></tr>
+                <tr><td>M4</td><td>Voter A(2) + Voter B(1) + Voter C(2)</td><td><strong>5</strong></td><td>0</td></tr>
+                <tr><td>M5</td><td>Voter A(1) + Voter B(2) + Voter C(1)</td><td><strong>4</strong></td><td>0</td></tr>
+            </table>
+
+            <p><strong>Winner: M1</strong> with 25 points (won by highest total points)</p>
+
+            <h3>Tie-Breaking Example</h3>
+            <p><strong>Scenario:</strong> M1 and M3 both have 18 points after all votes:</p>
+            <div class="highlight-box">
+                <ol>
+                    <li><strong>Total points:</strong> M1 = 18, M3 = 18 → <em>TIE, go to next rule</em></li>
+                    <li><strong>First-place votes:</strong> M1 has 3 first-place votes, M3 has 2 → <strong>M1 wins!</strong></li>
+                </ol>
+                <p style="margin-top:8px;">If two candidates are still level after points and first-place votes, the winner is decided <strong>head-to-head</strong> — whoever more voters ranked higher than the other. Only if that is also exactly even does the earliest first #1 vote decide it.</p>
+            </div>
+
+            <h3>Tie-Breaking Cascade</h3>
+            <ol>
+                <li><strong>Total points</strong> — highest wins</li>
+                <li><strong>First-place votes</strong> — most #1 rankings wins</li>
+                <li><strong>Head-to-head preference</strong> — the candidate more voters ranked higher (in direct match-ups) wins</li>
+                <li><strong>Earliest first vote</strong> — first to receive a #1 wins (final fallback)</li>
+            </ol>
+
+            <!-- Stress Test Results -->
+            <h2>5. Stress Test Results</h2>
+            <p>The system was load-tested with <strong>250 concurrent voters</strong> in a realistic 3-phase scenario to simulate actual event conditions:</p>
+
+            <div class="stress-results">
+                <div class="stress-card">
+                    <div class="phase">Phase 1</div>
+                    <div class="number">250</div>
+                    <div class="detail">concurrent votes<br>🤵 Male category<br><span class="pass-badge">100% PASS</span></div>
+                </div>
+                <div class="stress-card">
+                    <div class="phase">Phase 2</div>
+                    <div class="number">250</div>
+                    <div class="detail">concurrent votes<br>💃 Female category<br><span class="pass-badge">100% PASS</span></div>
+                </div>
+                <div class="stress-card">
+                    <div class="phase">Phase 3</div>
+                    <div class="number">500</div>
+                    <div class="detail">concurrent amendments<br>Both categories<br><span class="pass-badge">100% PASS</span></div>
+                </div>
+            </div>
+
+            <h3>Performance Metrics</h3>
+            <table>
+                <tr><th>Metric</th><th>Phase 1 (Male)</th><th>Phase 2 (Female)</th><th>Phase 3 (Both)</th></tr>
+                <tr><td>Requests</td><td>250</td><td>250</td><td>500</td></tr>
+                <tr><td>Success Rate</td><td>100%</td><td>100%</td><td>100%</td></tr>
+                <tr><td>Total Time</td><td>3.65s</td><td>3.38s</td><td>3.40s</td></tr>
+                <tr><td>Avg Response</td><td>3,335ms</td><td>2,895ms</td><td>2,979ms</td></tr>
+                <tr><td>P95 Response</td><td>3,445ms</td><td>3,223ms</td><td>3,203ms</td></tr>
+                <tr><td>Throughput</td><td>68.5/sec</td><td>73.9/sec</td><td>147.1/sec</td></tr>
+            </table>
+
+            <div class="highlight-box">
+                <strong>Key Finding:</strong> 1,000 total requests with <strong>zero failures</strong>. The system handles 250 concurrent voters voting on multiple categories simultaneously without any data loss, errors, or inconsistencies. Peak throughput reached <strong>147 requests/second</strong>.
+            </div>
+
+            <h3>Validation Tests</h3>
+            <p>Additional tests verified the voting mechanism's robustness:</p>
+            <table>
+                <tr><th>Test Scenario</th><th>Expected</th><th>Result</th></tr>
+                <tr><td>Valid vote submission</td><td>200 OK, success</td><td><span class="pass-badge">PASS</span></td></tr>
+                <tr><td>Missing category field</td><td>400 rejected</td><td><span class="pass-badge">PASS</span></td></tr>
+                <tr><td>Missing ranking field</td><td>400 rejected</td><td><span class="pass-badge">PASS</span></td></tr>
+                <tr><td>Invalid category name</td><td>400 rejected</td><td><span class="pass-badge">PASS</span></td></tr>
+                <tr><td>Duplicate candidates in ranking</td><td>400 rejected</td><td><span class="pass-badge">PASS</span></td></tr>
+                <tr><td>Incomplete ranking (missing candidates)</td><td>400 rejected</td><td><span class="pass-badge">PASS</span></td></tr>
+                <tr><td>Invalid candidate ID</td><td>400 rejected</td><td><span class="pass-badge">PASS</span></td></tr>
+                <tr><td>Vote on closed category</td><td>403 forbidden</td><td><span class="pass-badge">PASS</span></td></tr>
+                <tr><td>Vote change (amendment)</td><td>200 OK, changed:true</td><td><span class="pass-badge">PASS</span></td></tr>
+                <tr><td>20 concurrent votes</td><td>All succeed</td><td><span class="pass-badge">PASS</span></td></tr>
+                <tr><td>250 concurrent votes</td><td>All succeed</td><td><span class="pass-badge">PASS</span></td></tr>
+                <tr><td>Results consistency after load</td><td>Champions correct</td><td><span class="pass-badge">PASS</span></td></tr>
+                <tr><td>Tie-breaker data present</td><td>All fields populated</td><td><span class="pass-badge">PASS</span></td></tr>
+            </table>
+
+            <h3>Sample Test Output</h3>
+            <div style="background: #1a1a2e; color: #00ff88; padding: 20px; border-radius: 10px; font-family: 'Courier New', monospace; font-size: 0.75rem; line-height: 1.8; overflow-x: auto; margin: 16px 0;">
+<pre>🔥 FULL STRESS TEST: 250 + 250 + 250 (amendment) VOTERS
+═════════════════════════════════════════════════════════════════
+
+PHASE 1: 250 voters → 🤵 Male Best Dress
+  ✅ 250/250 succeeded | ❌ 0 failed | 3.65s total
+  ⏱️  Avg: 3335ms | P50: 3328ms | P95: 3445ms | Throughput: 68.5 votes/sec
+
+PHASE 2: 250 voters → 💃 Female Best Dress
+  ✅ 250/250 succeeded | ❌ 0 failed | 3.38s total
+  ⏱️  Avg: 2895ms | P50: 2710ms | P95: 3223ms | Throughput: 73.9 votes/sec
+
+PHASE 3: 250 voters amending BOTH categories (500 requests)
+  ✅ 500/500 succeeded | ❌ 0 failed | 3.40s total
+  ⏱️  Avg: 2979ms | P50: 3029ms | P95: 3203ms | Throughput: 147.1 req/sec
+
+═════════════════════════════════════════════════════════════════
+📊 FINAL SUMMARY
+  Total requests:   1,000
+  Total succeeded:  1,000
+  Total failed:     0
+  🏆 Male champion:   M1 (by points)
+  🏆 Female champion: F3 (by points)
+═════════════════════════════════════════════════════════════════</pre>
+            </div>
+
+            <!-- Security -->
+            <h2>6. Security & Privacy</h2>
+            <table>
+                <tr><th>Consideration</th><th>Approach</th></tr>
+                <tr><td>Vote deduplication</td><td>Cookie-based — one vote per browser per category</td></tr>
+                <tr><td>Personal data</td><td>None collected — fully anonymous voting</td></tr>
+                <tr><td>Photo protection</td><td>Download/save/share disabled on mobile (iOS & Android)</td></tr>
+                <tr><td>Voter authentication</td><td>Not required — frictionless QR code access</td></tr>
+                <tr><td>Admin access</td><td>URL-based — share only with organizers</td></tr>
+            </table>
+
+            <!-- Cost -->
+            <h2>7. Cost</h2>
+            <div class="cost-box">
+                <div class="amount">$0 / month</div>
+                <p style="margin-top:8px; color:#666;">All services on free tier — Vercel hosting, Upstash Redis, Vercel Blob storage</p>
+            </div>
+
+            <!-- Architecture -->
+            <h2>8. Technical Architecture</h2>
+            <table>
+                <tr><th>Component</th><th>Technology</th><th>Purpose</th></tr>
+                <tr><td>Hosting</td><td>Vercel (Serverless)</td><td>Global CDN, auto-scaling</td></tr>
+                <tr><td>Database</td><td>Upstash Redis</td><td>Real-time vote storage</td></tr>
+                <tr><td>Image Storage</td><td>Vercel Blob</td><td>Candidate photo CDN</td></tr>
+                <tr><td>Frontend</td><td>Vanilla HTML/CSS/JS</td><td>Fast, no build step, no framework</td></tr>
+            </table>
+
+            <!-- Recommendation -->
+            <h2>9. Recommendation</h2>
+            <div class="highlight-box">
+                <p>We recommend adopting this voting tool for the IWPB GTCM Year End Dinner 2026 Best Dress award. It provides:</p>
+                <ul>
+                    <li>An <strong>engaging, interactive experience</strong> for all attendees</li>
+                    <li><strong>Zero cost</strong> to operate</li>
+                    <li><strong>No technical setup</strong> required on event day (just a QR code)</li>
+                    <li><strong>Professional, themed interface</strong> matching the event atmosphere</li>
+                    <li><strong>Proven reliability</strong> — stress tested with 250+ concurrent voters at 100% success</li>
+                    <li><strong>Fair, transparent scoring</strong> with a robust tie-breaking system</li>
+                </ul>
+                <p style="margin-top:12px;"><strong>The tool is fully built, deployed, and ready for immediate use. No further development or budget is required.</strong></p>
+            </div>
+
+            <div style="text-align: center; margin-top: 50px; padding-top: 30px; border-top: 1px solid #eee; color: #888; font-size: 0.85rem;">
+                <p><em>For questions or a live demonstration, please contact the IWPB GTCM Committee.</em></p>
+                <p style="margin-top: 8px;">🔗 <a href="https://voting-tool-alpha.vercel.app/" style="color: #7928ca;">voting-tool-alpha.vercel.app</a></p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,7 @@
+.vercel
+
+node_modules
+.env*
+_*.txt
+_*.py
+*- Copy.xlsx
