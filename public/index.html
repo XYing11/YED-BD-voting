@@ -978,8 +978,8 @@
                     // Show ranking interface - drag to reorder
                     let ranking = currentRankings[cat.id];
                     if (!ranking) {
-                        // Randomize initial order to avoid position bias
-                        ranking = shuffleArray(cat.candidates.map(c => c.id));
+                        // Start in the order set in admin (candidate 1, 2, 3...)
+                        ranking = cat.candidates.map(c => c.id);
                         currentRankings[cat.id] = ranking;
                     }
                     html += `<p class="ranking-instructions">Drag <strong>⠿</strong> to reorder</p>`;
