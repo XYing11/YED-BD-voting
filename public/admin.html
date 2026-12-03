@@ -724,22 +724,27 @@
             statusEl.className = 'upload-status uploading';
 
             try {
-                // Convert file to base64
-                const base64 = await fileToBase64(file);
+                // Shrink to a web-sized JPEG first: phone photos are several MB
+                // and would exceed Vercel's ~4.5MB request body limit.
+                const base64 = await resizeToJpegBase64(file, 1280, 0.85);
+                const baseName = (file.name || 'photo').replace(/\.[^.]*$/, '').replace(/[^a-zA-Z0-9_-]/g, '_') || 'photo';
 
                 const res = await fetch('/api/upload', {
                     method: 'PUT',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        filename: file.name,
+                        filename: baseName + '.jpg',
                         data: base64,
-                        contentType: file.type || 'image/jpeg',
+                        contentType: 'image/jpeg',
                     }),
                 });
 
                 if (!res.ok) {
-                    const err = await res.json();
-                    throw new Error(err.error || 'Upload failed');
+                    let msg = 'Upload failed (' + res.status + ')';
+                    try { const err = await res.json(); msg = err.error || msg; } catch (e) {
+                        if (res.status === 413) msg = 'Photo too large';
+                    }
+                    throw new Error(msg);
                 }
 
                 const result = await res.json();
@@ -753,6 +758,30 @@
                 statusEl.textContent = '✗ ' + error.message;
                 statusEl.className = 'upload-status error';
             }
+        }
+
+        function resizeToJpegBase64(file, maxSide, quality) {
+            return new Promise((resolve, reject) => {
+                const url = URL.createObjectURL(file);
+                const img = new Image();
+                img.onload = () => {
+                    URL.revokeObjectURL(url);
+                    const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+                    const canvas = document.createElement('canvas');
+                    canvas.width = Math.round(img.naturalWidth * scale);
+                    canvas.height = Math.round(img.naturalHeight * scale);
+                    const ctx = canvas.getContext('2d');
+                    ctx.fillStyle = '#fff';
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    resolve(canvas.toDataURL('image/jpeg', quality).split(',')[1]);
+                };
+                img.onerror = () => {
+                    URL.revokeObjectURL(url);
+                    reject(new Error('Could not read this image'));
+                };
+                img.src = url;
+            });
         }
 
         function fileToBase64(file) {
